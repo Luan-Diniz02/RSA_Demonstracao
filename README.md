@@ -9,7 +9,7 @@
 
 **Demonstração interativa de Criptografia Assimétrica RSA, Assinatura Digital e Integridade com SHA-256**
 
-[Sobre](#-sobre) • [Funcionalidades](#-funcionalidades) • [Como Executar](#-como-executar) • [Estrutura](#-estrutura-do-projeto) • [API](#-endpoints-da-api-web) • [Documentação](#-documentação-complementar)
+[Sobre](#-sobre) • [Demonstração](#-demonstração-visual) • [Funcionalidades](#-funcionalidades) • [Como Executar](#-como-executar) • [Estrutura](#-estrutura-do-projeto) • [API](#-endpoints-da-api-web) • [Documentação](#-documentação-complementar)
 
 </div>
 
@@ -25,6 +25,50 @@ A aplicação simula uma conversa segura entre **Fernanda** e **Frank**, exibind
 - 🔓 **Mensagem descriptografada** (recuperada com a chave privada do destinatário)
 - ✍️ **Assinatura digital** (`PKCS#1 v1.5` com SHA-256) e verificação de autenticidade/não-repúdio
 - ✅ **Verificação de integridade** (comparação entre hash SHA-256 original e recebido)
+
+---
+
+## 📸 Demonstração Visual
+
+### Fluxo Completo (GIF)
+
+![Demonstração do Sistema Didático RSA](docs/images/demo.gif)
+
+### Capturas de Tela
+
+<details open>
+<summary><strong>🌙 Interface Principal (Modo Escuro Padrão) — RSA-2048 + Assinatura Digital</strong></summary>
+
+![Modo Escuro](docs/images/demo-dark.png)
+
+</details>
+
+<details>
+<summary><strong>🚨 Simulação de Adulteração — Assinatura Inválida e Hashes Divergentes</strong></summary>
+
+![Simulação de Adulteração](docs/images/demo-adulteracao.png)
+
+</details>
+
+<details>
+<summary><strong>⚡ Modo Híbrido (RSA + AES-256-GCM) e Benchmark de Desempenho</strong></summary>
+
+![Modo Híbrido e Benchmark](docs/images/demo-hibrido-benchmark.png)
+
+</details>
+
+<details>
+<summary><strong>☀️ Modo Claro</strong></summary>
+
+![Modo Claro](docs/images/demo-light.png)
+
+</details>
+
+> **Atualização automatizada:** todas as capturas acima e o GIF podem ser regenerados a qualquer momento com:
+> ```bash
+> pip install playwright pillow
+> python scripts/gerar_capturas.py
+> ```
 
 ---
 
@@ -134,7 +178,10 @@ RSA/
 │   └── styles.css                 # Estilos customizados
 ├── docs/
 │   ├── GUIA_RAPIDO.md             # Tutorial passo a passo e roteiro de apresentação
-│   └── EXEMPLOS_EDUCACIONAIS.md   # Roteiros didáticos, atividades e FAQ
+│   ├── EXEMPLOS_EDUCACIONAIS.md   # Roteiros didáticos, atividades e FAQ
+│   └── images/                    # Capturas de tela e GIF gerados automaticamente
+├── scripts/
+│   └── gerar_capturas.py          # Script Playwright + Pillow para gerar prints e GIF
 └── tests/
     └── test_rsa_utils.py          # Testes unitários do módulo criptográfico e da API
 ```
