@@ -166,6 +166,7 @@ python -m unittest discover -s tests -v
 ```text
 RSA/
 ├── README.md                      # Documentação principal
+├── LICENSE                        # Licença MIT
 ├── requirements.txt               # Dependências Python
 ├── .gitignore                     # Arquivos ignorados pelo Git
 ├── rsa_utils.py                   # Funções RSA (chaves, cifragem, assinatura e hash)
@@ -271,3 +272,9 @@ Este projeto tem **finalidade estritamente didática**:
 
 **Luan Diniz** — [@Luan-Diniz02](https://github.com/Luan-Diniz02)  
 Desenvolvido para a disciplina de **Segurança de Sistemas Computacionais**.
+
+---
+
+## 📄 Licença
+
+Este projeto está licenciado sob a **Licença MIT** — consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
