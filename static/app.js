@@ -48,9 +48,11 @@ function mostrarAlerta(tipo, mensagem) {
     alerta.textContent = mensagem;
 }
 
-function criarRegistroHTML(registro) {
+function criarRegistroHTML(registro, indice) {
     const wrapper = document.createElement("div");
-    wrapper.className = "registro shadow border rounded p-3 bg-white";
+    wrapper.className = registro.adulterada
+        ? "registro shadow border border-danger rounded p-3 bg-white"
+        : "registro shadow border rounded p-3 bg-white";
 
     if (registro.evento === "sair") {
         wrapper.innerHTML = `
@@ -66,6 +68,14 @@ function criarRegistroHTML(registro) {
     const corRemetente = registro.remetente === "fernanda" ? "primary" : "success";
     const iconeRemetente = '<i class="bi bi-person-circle"></i>';
     const iconeDestino = '<i class="bi bi-person-fill"></i>';
+    const badgeAdulterada = registro.adulterada
+        ? `<span class="badge bg-danger"><i class="bi bi-exclamation-triangle-fill"></i> Adulteração Simulada (${escaparHtml(registro.tipo_adulteracao || "mensagem")})</span>`
+        : "";
+
+    const corCardDecifrado = registro.adulterada ? "danger" : "success";
+    const alertaErroDecifrar = registro.erro_descriptografia
+        ? `<div class="alert alert-danger py-2 px-2 small mt-2 mb-0"><i class="bi bi-x-octagon-fill"></i> ${escaparHtml(registro.erro_descriptografia)}</div>`
+        : "";
     
     let htmlAssinatura = '';
     if (registro.assinatura) {
@@ -83,11 +93,14 @@ function criarRegistroHTML(registro) {
             ? '<span class="badge bg-success">Preservada</span>' 
             : '<span class="badge bg-danger">Comprometida</span>';
 
+        const corCardAssinatura = registro.assinatura_valida ? "success" : "danger";
+        const corCardIntegridade = registro.integridade ? "warning" : "danger";
+
         htmlAssinatura = `
             <div class="row mt-3 pt-3 border-top">
                 <div class="col-md-6 mb-3 mb-md-0">
-                    <div class="card border-success">
-                        <div class="card-header bg-success bg-opacity-10">
+                    <div class="card border-${corCardAssinatura}">
+                        <div class="card-header bg-${corCardAssinatura} bg-opacity-10">
                             <i class="bi bi-pen-fill"></i> <strong>Assinatura Digital</strong>
                         </div>
                         <div class="card-body">
@@ -98,8 +111,8 @@ function criarRegistroHTML(registro) {
                                 <strong>Garantias:</strong>
                             </p>
                             <ul class="small mb-2">
-                                <li><strong>Autenticidade:</strong> Confirma que ${capitalizar(registro.remetente)} enviou a mensagem</li>
-                                <li><strong>Não-repúdio:</strong> ${capitalizar(registro.remetente)} não pode negar o envio</li>
+                                <li><strong>Autenticidade:</strong> ${registro.assinatura_valida ? `Confirma que ${capitalizar(registro.remetente)} enviou a mensagem` : "Falhou — assinatura não corresponde à mensagem recebida"}</li>
+                                <li><strong>Não-repúdio:</strong> ${registro.assinatura_valida ? `${capitalizar(registro.remetente)} não pode negar o envio` : "Comprometido devido à adulteração detectada"}</li>
                             </ul>
                             <details>
                                 <summary class="text-muted small" style="cursor: pointer;">Ver assinatura (hex)</summary>
@@ -109,8 +122,8 @@ function criarRegistroHTML(registro) {
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <div class="card border-warning">
-                        <div class="card-header bg-warning bg-opacity-10">
+                    <div class="card border-${corCardIntegridade}">
+                        <div class="card-header bg-${corCardIntegridade} bg-opacity-10">
                             <i class="bi bi-check2-circle"></i> <strong>Verificação de Integridade</strong>
                         </div>
                         <div class="card-body">
@@ -134,14 +147,37 @@ function criarRegistroHTML(registro) {
                 </div>
             </div>
         `;
+    } else if (registro.adulterada) {
+        htmlAssinatura = `
+            <div class="alert alert-warning mt-3 mb-0 small">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <strong>Adulteração detectada (modo sem assinatura):</strong>
+                ${registro.erro_descriptografia
+                    ? "O padding RSA-OAEP rejeitou o ciphertext modificado."
+                    : `Sem assinatura digital ativa, o destinatário não possui verificação de autenticidade. Hash original: <code>${registro.hash_original}</code> | Hash recebido: <code>${registro.hash_recebido}</code>.`
+                }
+            </div>
+        `;
     }
+
+    const botoesAdulteracao = !registro.adulterada ? `
+        <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top">
+            <button type="button" class="btn btn-sm btn-outline-warning btn-simular-adulteracao" data-indice="${indice}" data-tipo="mensagem">
+                <i class="bi bi-bug-fill"></i> Simular adulteração da mensagem
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger btn-simular-adulteracao" data-indice="${indice}" data-tipo="ciphertext">
+                <i class="bi bi-shield-exclamation"></i> Simular adulteração do ciphertext
+            </button>
+        </div>
+    ` : "";
 
     wrapper.innerHTML = `
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-2 mb-3">
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-2">
                 <span class="badge text-bg-${corRemetente}">${iconeRemetente} ${capitalizar(registro.remetente)}</span>
                 <i class="bi bi-arrow-right"></i>
                 <span class="text-muted small">${iconeDestino} ${capitalizar(registro.destinatario)}</span>
+                ${badgeAdulterada}
             </div>
             <span class="badge bg-secondary"><i class="bi bi-clock"></i> ${registro.timestamp || new Date().toLocaleTimeString('pt-BR')}</span>
         </div>
@@ -174,12 +210,13 @@ function criarRegistroHTML(registro) {
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card h-100 border-success">
-                    <div class="card-header bg-success bg-opacity-10">
+                <div class="card h-100 border-${corCardDecifrado}">
+                    <div class="card-header bg-${corCardDecifrado} bg-opacity-10">
                         <i class="bi bi-unlock-fill"></i> <strong>3. Mensagem Descriptografada</strong>
                     </div>
                     <div class="card-body">
                         <p class="mb-0">${formatarMensagem(registro.decrypted)}</p>
+                        ${alertaErroDecifrar}
                         <small class="text-muted d-block mt-2">
                             <i class="bi bi-key"></i> Descriptografado com a chave privada de ${capitalizar(registro.destinatario)}
                         </small>
@@ -188,9 +225,53 @@ function criarRegistroHTML(registro) {
             </div>
         </div>
         ${htmlAssinatura}
+        ${botoesAdulteracao}
     `;
 
+    wrapper.querySelectorAll(".btn-simular-adulteracao").forEach((botao) => {
+        botao.addEventListener("click", () => {
+            simularAdulteracao(Number(botao.dataset.indice), botao.dataset.tipo);
+        });
+    });
+
     return wrapper;
+}
+
+async function lerJsonSeguro(resposta, mensagemPadrao) {
+    const contentType = resposta.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+        if (resposta.status === 404) {
+            throw new Error(
+                "Rota não encontrada no servidor (HTTP 404). Reinicie o servidor Flask (python conversa_rsa.py) e recarregue a página."
+            );
+        }
+        throw new Error(`${mensagemPadrao} (HTTP ${resposta.status}).`);
+    }
+
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+        throw new Error(dados.erro || mensagemPadrao);
+    }
+    return dados;
+}
+
+function simularAdulteracao(indice, tipo) {
+    fetch("/simular-adulteracao", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ indice, tipo }),
+    })
+        .then((resposta) => lerJsonSeguro(resposta, "Nao foi possivel simular a adulteracao."))
+        .then((dados) => {
+            atualizarEstado(dados.estado);
+            const descricao = tipo === "ciphertext"
+                ? "Adulteração do ciphertext simulada! O padding RSA-OAEP rejeitou o bloco corrompido."
+                : "Adulteração da mensagem simulada! Observe a falha na verificação de assinatura e integridade.";
+            mostrarAlerta("warning", descricao);
+        })
+        .catch((erro) => {
+            mostrarAlerta("danger", erro.message);
+        });
 }
 
 function renderizarMensagens() {
@@ -204,8 +285,8 @@ function renderizarMensagens() {
         return;
     }
 
-    estadoAtual.mensagens.forEach((registro) => {
-        mensagensContainer.appendChild(criarRegistroHTML(registro));
+    estadoAtual.mensagens.forEach((registro, indice) => {
+        mensagensContainer.appendChild(criarRegistroHTML(registro, indice));
     });
 }
 

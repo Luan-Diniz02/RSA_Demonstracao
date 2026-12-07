@@ -156,6 +156,48 @@ class TestConversaRsaApi(unittest.TestCase):
         self.assertIn("info-chaves-fernanda", html)
         self.assertIn("info-chaves-frank", html)
 
+    def test_simular_adulteracao_mensagem_invalida_assinatura_e_integridade(self):
+        self.client.post(
+            "/mensagem",
+            json={"remetente": "fernanda", "mensagem": "Transfira R$ 100"},
+        )
+        resp = self.client.post(
+            "/simular-adulteracao",
+            json={"indice": 0, "tipo": "mensagem", "texto_adulterado": "Transfira R$ 1000"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        msg = resp.get_json()["mensagem"]
+        self.assertTrue(msg["adulterada"])
+        self.assertEqual(msg["tipo_adulteracao"], "mensagem")
+        self.assertEqual(msg["decrypted"], "Transfira R$ 1000")
+        self.assertFalse(msg["assinatura_valida"])
+        self.assertFalse(msg["integridade"])
+
+    def test_simular_adulteracao_ciphertext_falha_oaep(self):
+        self.client.post(
+            "/mensagem",
+            json={"remetente": "frank", "mensagem": "Mensagem secreta"},
+        )
+        resp = self.client.post(
+            "/simular-adulteracao",
+            json={"indice": 0, "tipo": "ciphertext"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        msg = resp.get_json()["mensagem"]
+        self.assertTrue(msg["adulterada"])
+        self.assertEqual(msg["tipo_adulteracao"], "ciphertext")
+        self.assertIn("erro_descriptografia", msg)
+        self.assertFalse(msg["assinatura_valida"])
+        self.assertFalse(msg["integridade"])
+
+    def test_simular_adulteracao_indice_invalido_retorna_400(self):
+        resp = self.client.post(
+            "/simular-adulteracao",
+            json={"indice": 99, "tipo": "mensagem"},
+        )
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("erro", resp.get_json())
+
 
 if __name__ == "__main__":
     unittest.main()

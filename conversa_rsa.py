@@ -157,6 +157,88 @@ def info_chaves():
     })
 
 
+def simular_adulteracao_registro(indice, tipo="mensagem", texto_adulterado=None):
+    mensagens = estado["mensagens"]
+    if not isinstance(indice, int) or indice < 0 or indice >= len(mensagens):
+        return {"erro": "Indice de mensagem invalido."}
+
+    registro = mensagens[indice]
+    if registro.get("evento") == "sair":
+        return {"erro": "Nao e possivel adulterar um evento de encerramento."}
+
+    if tipo not in {"mensagem", "ciphertext"}:
+        return {"erro": "Tipo de adulteracao invalido. Use 'mensagem' ou 'ciphertext'."}
+
+    remetente = registro["remetente"]
+    if remetente == "fernanda":
+        chave_privada_destino = estado["chave_frank"]
+        chave_publica_remetente = estado["chave_publica_fernanda"]
+    else:
+        chave_privada_destino = estado["chave_fernanda"]
+        chave_publica_remetente = estado["chave_publica_frank"]
+
+    if tipo == "mensagem":
+        novo_texto = texto_adulterado if texto_adulterado else f"{registro['plaintext']} [ADULTERADA]"
+        registro["decrypted"] = novo_texto
+        registro["adulterada"] = True
+        registro["tipo_adulteracao"] = "mensagem"
+        registro.pop("erro_descriptografia", None)
+
+        hash_recebido = calcular_hash(novo_texto)
+        registro["hash_recebido"] = hash_recebido
+        registro["integridade"] = registro["hash_original"] == hash_recebido
+
+        if "assinatura" in registro:
+            assinatura_bytes = binascii.unhexlify(registro["assinatura"])
+            registro["assinatura_valida"] = verificar_assinatura(
+                novo_texto, assinatura_bytes, chave_publica_remetente
+            )
+    else:
+        ciphertext_bytes = bytearray(binascii.unhexlify(registro["ciphertext"]))
+        ciphertext_bytes[0] ^= 0xFF
+        ciphertext_adulterado = bytes(ciphertext_bytes)
+
+        registro["ciphertext"] = binascii.hexlify(ciphertext_adulterado).decode()
+        registro["adulterada"] = True
+        registro["tipo_adulteracao"] = "ciphertext"
+
+        try:
+            texto_decifrado = descriptografar(ciphertext_adulterado, chave_privada_destino)
+            registro["decrypted"] = texto_decifrado
+            registro.pop("erro_descriptografia", None)
+        except ValueError:
+            registro["erro_descriptografia"] = (
+                "Falha na descriptografia RSA-OAEP: o ciphertext foi corrompido/adulterado em trânsito."
+            )
+            registro["decrypted"] = "[Falha ao descriptografar — ciphertext adulterado]"
+
+        hash_recebido = calcular_hash(registro["decrypted"])
+        registro["hash_recebido"] = hash_recebido
+        registro["integridade"] = registro["hash_original"] == hash_recebido
+
+        if "assinatura" in registro:
+            assinatura_bytes = binascii.unhexlify(registro["assinatura"])
+            registro["assinatura_valida"] = verificar_assinatura(
+                registro["decrypted"], assinatura_bytes, chave_publica_remetente
+            )
+
+    return {"mensagem": registro}
+
+
+@app.route("/simular-adulteracao", methods=["POST"])
+def simular_adulteracao():
+    data = request.get_json(force=True) or {}
+    indice = data.get("indice")
+    tipo = (data.get("tipo") or "mensagem").lower()
+    texto_adulterado = data.get("texto_adulterado")
+
+    resultado = simular_adulteracao_registro(indice, tipo, texto_adulterado)
+    resultado["estado"] = estado_publico()
+
+    status = 200 if "erro" not in resultado else 400
+    return jsonify(resultado), status
+
+
 @app.route("/estado", methods=["GET"])
 def obter_estado():
     return jsonify({"estado": estado_publico()})
