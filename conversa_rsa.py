@@ -142,17 +142,18 @@ def toggle_assinatura():
 @app.route("/info-chaves", methods=["GET"])
 def info_chaves():
     """Retorna informações educacionais sobre as chaves públicas"""
-    return jsonify({
-        "frank": {
-            "modulo": str(estado["chave_publica_frank"].n)[:50] + "...",
-            "expoente": str(estado["chave_publica_frank"].e),
-            "tamanho_bits": estado["chave_publica_frank"].size_in_bits()
-        },
-        "fernanda": {
-            "modulo": str(estado["chave_publica_fernanda"].n)[:50] + "...",
-            "expoente": str(estado["chave_publica_fernanda"].e),
-            "tamanho_bits": estado["chave_publica_fernanda"].size_in_bits()
+    def metadados_chave(chave_publica):
+        pem_texto = chave_publica.export_key().decode("utf-8")
+        return {
+            "modulo": str(chave_publica.n)[:50] + "...",
+            "expoente": str(chave_publica.e),
+            "tamanho_bits": chave_publica.size_in_bits(),
+            "fingerprint": calcular_hash(pem_texto)[:16],
         }
+
+    return jsonify({
+        "frank": metadados_chave(estado["chave_publica_frank"]),
+        "fernanda": metadados_chave(estado["chave_publica_fernanda"]),
     })
 
 

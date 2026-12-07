@@ -136,10 +136,25 @@ class TestConversaRsaApi(unittest.TestCase):
         info = resp_info.get_json()
         self.assertEqual(info["fernanda"]["tamanho_bits"], 2048)
         self.assertEqual(info["frank"]["tamanho_bits"], 2048)
+        self.assertEqual(len(info["fernanda"]["fingerprint"]), 16)
+        self.assertEqual(len(info["frank"]["fingerprint"]), 16)
+
+        resp_reset = self.client.post("/reset")
+        self.assertEqual(resp_reset.status_code, 200)
+        info_nova = self.client.get("/info-chaves").get_json()
+        self.assertNotEqual(info["fernanda"]["fingerprint"], info_nova["fernanda"]["fingerprint"])
+        self.assertNotEqual(info["frank"]["fingerprint"], info_nova["frank"]["fingerprint"])
 
         resp_estado = self.client.get("/estado")
         self.assertEqual(resp_estado.status_code, 200)
         self.assertIn("estado", resp_estado.get_json())
+
+    def test_pagina_inicial_exibe_painel_chaves_publicas(self):
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+        self.assertIn("info-chaves-fernanda", html)
+        self.assertIn("info-chaves-frank", html)
 
 
 if __name__ == "__main__":

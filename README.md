@@ -36,6 +36,7 @@ A aplicação simula uma conversa segura entre **Fernanda** e **Frank**, exibind
 - ✅ Botão para ativar/desativar **Assinatura Digital** em tempo real
 - ✅ Verificação de **integridade** com exibição dos hashes SHA-256 original e recebido
 - ✅ Botão **Nova conversa** que regenera os pares de chaves RSA-2048 e limpa o histórico
+- ✅ Painel **Chaves Públicas RSA Ativas** exibindo tamanho em bits, expoente `e`, prefixo do módulo `n` e fingerprint SHA-256 (atualizado automaticamente ao iniciar nova conversa)
 - ✅ Validação do limite de tamanho de bloco do RSA-2048 OAEP (214 bytes)
 
 ### 🖥️ Interface CLI (`conversa_cli.py`)
@@ -149,7 +150,7 @@ O servidor Flask ([conversa_rsa.py](conversa_rsa.py)) expõe as seguintes rotas:
 | `POST` | `/reset` | Regenera os pares de chaves RSA-2048 de Fernanda e Frank e reinicia o histórico |
 | `POST` | `/toggle-assinatura` | Alterna o modo de assinatura digital (`ON` / `OFF`) |
 | `GET` | `/estado` | Retorna o estado público atual da conversa (`mensagens`, `encerrada`, `modo_assinatura`) |
-| `GET` | `/info-chaves` | Retorna metadados educacionais das chaves públicas (prefixo do módulo `n`, expoente `e` e tamanho em bits) |
+| `GET` | `/info-chaves` | Retorna metadados educacionais das chaves públicas (prefixo do módulo `n`, expoente `e`, tamanho em bits e fingerprint SHA-256) |
 
 ---
 
@@ -198,7 +199,7 @@ Onde $M$ é a mensagem, $C$ é o texto cifrado, $(e, n)$ é a chave pública e $
 - [x] Criptografia e descriptografia RSA-2048 (PKCS1_OAEP)
 - [x] Assinatura digital (PKCS#1 v1.5 + SHA-256) e verificação de integridade
 - [x] Testes unitários automatizados
-- [ ] Exibir metadados das chaves públicas na interface usando `/info-chaves`
+- [x] Exibir metadados das chaves públicas na interface usando `/info-chaves`
 - [ ] Permitir simulação prática de adulteração de ciphertext/mensagem na interface
 - [ ] Implementar tamanhos de chave configuráveis (1024, 2048, 4096 bits)
 - [ ] Adicionar benchmark de desempenho e modo de criptografia híbrida (RSA + AES)

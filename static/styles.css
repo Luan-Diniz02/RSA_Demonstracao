@@ -29,6 +29,15 @@
     border-radius: 0.25rem;
 }
 
+.chave-modulo {
+    font-size: 0.75rem;
+    word-break: break-all;
+    padding: 0.35rem 0.5rem;
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+}
+
 /* Animação para novos registros */
 .registro {
     animation: slideIn 0.3s ease-out;

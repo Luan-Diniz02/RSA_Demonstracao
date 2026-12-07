@@ -14,6 +14,8 @@ const alerta = document.getElementById("alerta");
 const resetButton = document.getElementById("btn-reset");
 const toggleAssinaturaButton = document.getElementById("btn-toggle-assinatura");
 const statusAssinatura = document.getElementById("status-assinatura");
+const infoChavesFernanda = document.getElementById("info-chaves-fernanda");
+const infoChavesFrank = document.getElementById("info-chaves-frank");
 const formularios = document.querySelectorAll("form[data-remetente]");
 
 function escaparHtml(texto) {
@@ -304,6 +306,7 @@ resetButton?.addEventListener("click", () => {
         })
         .then((dados) => {
             atualizarEstado(dados.estado);
+            carregarInfoChaves();
             mostrarAlerta("success", "Nova conversa iniciada! Chaves RSA de 2048 bits foram regeneradas para ambos os usuários.");
         })
         .catch((erro) => {
@@ -344,4 +347,46 @@ toggleAssinaturaButton?.addEventListener("click", () => {
         });
 });
 
+function renderizarInfoChave(container, dados) {
+    if (!container || !dados) {
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            <span class="badge text-bg-dark"><i class="bi bi-cpu"></i> ${escaparHtml(String(dados.tamanho_bits))} bits</span>
+            <span class="badge text-bg-secondary"><i class="bi bi-superscript"></i> Expoente (e): ${escaparHtml(String(dados.expoente))}</span>
+            ${dados.fingerprint ? `<span class="badge text-bg-info"><i class="bi bi-fingerprint"></i> ID: ${escaparHtml(String(dados.fingerprint))}</span>` : ""}
+        </div>
+        <div>
+            <strong>Módulo (n):</strong>
+            <code class="chave-modulo d-block mt-1">${escaparHtml(String(dados.modulo))}</code>
+        </div>
+    `;
+}
+
+function carregarInfoChaves() {
+    fetch("/info-chaves")
+        .then(async (resposta) => {
+            if (!resposta.ok) {
+                throw new Error("Nao foi possivel carregar metadados das chaves.");
+            }
+            return resposta.json();
+        })
+        .then((dados) => {
+            renderizarInfoChave(infoChavesFernanda, dados.fernanda);
+            renderizarInfoChave(infoChavesFrank, dados.frank);
+        })
+        .catch((erro) => {
+            console.error(erro);
+            if (infoChavesFernanda) {
+                infoChavesFernanda.textContent = "Erro ao carregar metadados da chave.";
+            }
+            if (infoChavesFrank) {
+                infoChavesFrank.textContent = "Erro ao carregar metadados da chave.";
+            }
+        });
+}
+
 atualizarEstado(estadoAtual);
+carregarInfoChaves();
