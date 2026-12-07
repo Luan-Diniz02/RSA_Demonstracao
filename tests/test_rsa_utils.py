@@ -5,7 +5,10 @@ from rsa_utils import (
     assinar_mensagem,
     calcular_hash,
     criptografar,
+    criptografar_hibrido,
     descriptografar,
+    descriptografar_hibrido,
+    executar_benchmark,
     gerar_par_chaves,
     verificar_assinatura,
 )
@@ -64,6 +67,28 @@ class TestRsaUtils(unittest.TestCase):
         self.assertEqual(len(hash1), 64)
         self.assertEqual(hash1, hash2)
         self.assertNotEqual(hash1, hash3)
+
+    def test_criptografia_hibrida_mensagem_longa_sucesso(self):
+        mensagem_longa = "Parágrafo longo com acentuação! " * 40  # > 1200 bytes
+        pacote = criptografar_hibrido(mensagem_longa, self.chave_b.publickey())
+        self.assertEqual(descriptografar_hibrido(pacote, self.chave_b), mensagem_longa)
+
+    def test_criptografia_hibrida_rejeita_ciphertext_adulterado(self):
+        pacote = criptografar_hibrido("Mensagem protegida por GCM", self.chave_b.publickey())
+        ct_alterado = bytearray(pacote["ciphertext_aes"])
+        ct_alterado[0] ^= 0xFF
+        pacote["ciphertext_aes"] = bytes(ct_alterado)
+
+        with self.assertRaises(ValueError):
+            descriptografar_hibrido(pacote, self.chave_b)
+
+    def test_executar_benchmark_retorna_metricas(self):
+        resultados = executar_benchmark(tamanhos=(1024,))
+        self.assertEqual(len(resultados), 1)
+        r = resultados[0]
+        self.assertEqual(r["bits"], 1024)
+        self.assertEqual(r["limite_rsa_bytes"], 86)
+        self.assertGreater(r["geracao_ms"], 0)
 
 
 class TestConversaRsaApi(unittest.TestCase):
@@ -229,6 +254,42 @@ class TestConversaRsaApi(unittest.TestCase):
         self.assertEqual(conversa_rsa.limite_bytes_oaep(1024), 86)
         self.assertEqual(conversa_rsa.limite_bytes_oaep(2048), 214)
         self.assertEqual(conversa_rsa.limite_bytes_oaep(4096), 470)
+
+    def test_modo_hibrido_permite_mensagem_longa_e_detecta_adulteracao_gcm(self):
+        resp_toggle = self.client.post("/toggle-hibrido")
+        self.assertEqual(resp_toggle.status_code, 200)
+        self.assertTrue(resp_toggle.get_json()["estado"]["modo_hibrido"])
+
+        mensagem_longa = "Texto longo no modo híbrido! " * 30
+        resp_msg = self.client.post(
+            "/mensagem",
+            json={"remetente": "fernanda", "mensagem": mensagem_longa},
+        )
+        self.assertEqual(resp_msg.status_code, 200)
+        msg = resp_msg.get_json()["mensagem"]
+        self.assertEqual(msg["modo_cripto"], "hibrido")
+        self.assertEqual(msg["decrypted"], mensagem_longa)
+        self.assertIn("chave_aes_cifrada", msg)
+        self.assertIn("nonce", msg)
+        self.assertIn("tag", msg)
+
+        resp_adult = self.client.post(
+            "/simular-adulteracao",
+            json={"indice": 0, "tipo": "ciphertext"},
+        )
+        self.assertEqual(resp_adult.status_code, 200)
+        msg_adult = resp_adult.get_json()["mensagem"]
+        self.assertIn("AES-256-GCM", msg_adult["erro_descriptografia"])
+        self.assertFalse(msg_adult["integridade"])
+
+        # Restaura modo RSA puro ao final
+        self.client.post("/toggle-hibrido")
+
+    def test_endpoint_benchmark(self):
+        resp = self.client.post("/benchmark", json={"incluir_4096": False})
+        self.assertEqual(resp.status_code, 200)
+        resultados = resp.get_json()["resultados"]
+        self.assertEqual([r["bits"] for r in resultados], [1024, 2048])
 
 
 if __name__ == "__main__":

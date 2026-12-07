@@ -37,7 +37,9 @@ A aplicação simula uma conversa segura entre **Fernanda** e **Frank**, exibind
 - ✅ Verificação de **integridade** com exibição dos hashes SHA-256 original e recebido
 - ✅ Botão **Nova conversa** e seletor de **tamanho de chave RSA** (`1024`, `2048` ou `4096` bits) com limite de bytes OAEP ajustado automaticamente (`86`, `214` ou `470` bytes)
 - ✅ Painel **Chaves Públicas RSA Ativas** exibindo tamanho em bits, expoente `e`, prefixo do módulo `n` e fingerprint SHA-256 (atualizado automaticamente ao iniciar nova conversa)
-- ✅ Simulação prática de **adulteração da mensagem** ou **do ciphertext** diretamente em cada card da linha do tempo (demonstrando falha na assinatura, hash divergente e rejeição do padding RSA-OAEP)
+- ✅ Simulação prática de **adulteração da mensagem** ou **do ciphertext** diretamente em cada card da linha do tempo (demonstrando falha na assinatura, hash divergente e rejeição do padding RSA-OAEP / tag AES-256-GCM)
+- ✅ **Modo Híbrido (RSA + AES-256-GCM)** ativável em tempo real para mensagens de qualquer tamanho, exibindo chave de sessão cifrada, nonce, tag GCM e tempos de cifragem/decifragem
+- ✅ **Benchmark de desempenho** integrado comparando `RSA-1024`, `RSA-2048` (e opcionalmente `RSA-4096`) em geração de chaves, RSA puro, híbrido e assinatura digital
 
 ### 🖥️ Interface CLI (`conversa_cli.py`)
 - ✅ Conversa interativa no terminal entre Fernanda e Frank
@@ -149,6 +151,8 @@ O servidor Flask ([conversa_rsa.py](conversa_rsa.py)) expõe as seguintes rotas:
 | `POST` | `/mensagem` | Envia uma mensagem (`{"remetente": "fernanda" \| "frank", "mensagem": "..."}`), cifra, decifra e (se ativo) assina e valida integridade |
 | `POST` | `/reset` | Regenera os pares de chaves RSA e reinicia o histórico (aceita opcionalmente `{"tamanho_chave": 1024 \| 2048 \| 4096}`) |
 | `POST` | `/toggle-assinatura` | Alterna o modo de assinatura digital (`ON` / `OFF`) |
+| `POST` | `/toggle-hibrido` | Alterna entre **RSA Puro** (`PKCS1_OAEP`) e **Modo Híbrido** (`RSA + AES-256-GCM`) |
+| `POST` | `/benchmark` | Executa benchmark de desempenho em `ms` para `1024` e `2048` bits (aceita `{"incluir_4096": true}`) |
 | `POST` | `/simular-adulteracao` | Simula adulteração de uma mensagem enviada (`{"indice": 0, "tipo": "mensagem" \| "ciphertext"}`) para demonstrar detecção de integridade, assinatura inválida e rejeição OAEP |
 | `GET` | `/estado` | Retorna o estado público atual da conversa (`mensagens`, `encerrada`, `modo_assinatura`) |
 | `GET` | `/info-chaves` | Retorna metadados educacionais das chaves públicas (prefixo do módulo `n`, expoente `e`, tamanho em bits e fingerprint SHA-256) |
@@ -203,7 +207,7 @@ Onde $M$ é a mensagem, $C$ é o texto cifrado, $(e, n)$ é a chave pública e $
 - [x] Exibir metadados das chaves públicas na interface usando `/info-chaves`
 - [x] Permitir simulação prática de adulteração de ciphertext/mensagem na interface
 - [x] Implementar tamanhos de chave configuráveis (1024, 2048, 4096 bits)
-- [ ] Adicionar benchmark de desempenho e modo de criptografia híbrida (RSA + AES)
+- [x] Adicionar benchmark de desempenho e modo de criptografia híbrida (RSA + AES)
 
 ---
 

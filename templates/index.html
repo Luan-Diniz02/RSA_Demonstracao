@@ -34,6 +34,9 @@
                                         <option value="4096">4096 bits (Alta Segurança)</option>
                                     </select>
                                 </div>
+                                <button id="btn-toggle-hibrido" class="btn btn-outline-dark">
+                                    <i class="bi bi-layers-fill"></i> Modo: <span id="status-hibrido">RSA Puro</span>
+                                </button>
                                 <button id="btn-toggle-assinatura" class="btn btn-outline-success">
                                     <i class="bi bi-pen-fill"></i> Assinatura Digital: <span id="status-assinatura">ON</span>
                                 </button>
@@ -108,6 +111,31 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Painel de Benchmark de Desempenho -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-dark">
+                    <div class="card-header bg-dark text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span><i class="bi bi-speedometer2"></i> Benchmark de Desempenho (RSA Puro vs Híbrido RSA + AES-256-GCM)</span>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="check-incluir-4096">
+                                <label class="form-check-label small" for="check-incluir-4096">Incluir 4096 bits</label>
+                            </div>
+                            <button id="btn-benchmark" type="button" class="btn btn-sm btn-warning">
+                                <i class="bi bi-play-fill"></i> Executar Benchmark
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="benchmark-resultado" class="small text-muted">
+                            Clique em <strong>Executar Benchmark</strong> para comparar os tempos (em ms) de geração de chaves, cifragem/decifragem RSA puro vs híbrido (RSA + AES-256-GCM) e assinatura digital.
                         </div>
                     </div>
                 </div>

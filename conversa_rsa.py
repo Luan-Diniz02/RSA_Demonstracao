@@ -1,9 +1,12 @@
 import binascii
+import time
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify
 from rsa_utils import (
     gerar_par_chaves, criptografar, descriptografar,
-    assinar_mensagem, verificar_assinatura, calcular_hash
+    criptografar_hibrido, descriptografar_hibrido,
+    assinar_mensagem, verificar_assinatura, calcular_hash,
+    executar_benchmark,
 )
 
 
@@ -34,6 +37,7 @@ def reset_estado(tamanho_chave=None):
     estado["mensagens"] = []
     estado["encerrada"] = False
     estado["modo_assinatura"] = True  # Assinatura digital ativada por padrão
+    estado["modo_hibrido"] = estado.get("modo_hibrido", False)
 
 
 reset_estado()
@@ -45,6 +49,7 @@ def estado_publico():
         "mensagens": estado["mensagens"],
         "encerrada": estado["encerrada"],
         "modo_assinatura": estado.get("modo_assinatura", True),
+        "modo_hibrido": estado.get("modo_hibrido", False),
         "tamanho_chave": bits,
         "limite_bytes": limite_bytes_oaep(bits),
     }
@@ -73,27 +78,61 @@ def registrar_envio(remetente, mensagem):
         chave_privada_remetente = estado["chave_frank"]
         chave_publica_remetente = estado["chave_publica_frank"]
 
-    # Criptografar mensagem
-    try:
-        ciphertext = criptografar(mensagem, chave_publica_destino)
-    except ValueError:
-        bits = estado.get("tamanho_chave", TAMANHO_CHAVE_PADRAO)
-        limite = limite_bytes_oaep(bits)
-        return {
-            "erro": f"Mensagem muito longa para RSA-{bits} com padding PKCS1_OAEP (limite de {limite} bytes em UTF-8)."
+    # Criptografar mensagem (RSA puro ou Híbrido RSA + AES-256-GCM)
+    modo_hibrido = estado.get("modo_hibrido", False)
+
+    if modo_hibrido:
+        t0 = time.perf_counter()
+        pacote = criptografar_hibrido(mensagem, chave_publica_destino)
+        tempo_cripto_ms = round((time.perf_counter() - t0) * 1000, 3)
+
+        t0 = time.perf_counter()
+        plaintext_destino = descriptografar_hibrido(pacote, chave_privada_destino)
+        tempo_decripto_ms = round((time.perf_counter() - t0) * 1000, 3)
+
+        registro = {
+            "remetente": remetente,
+            "destinatario": destinatario,
+            "modo_cripto": "hibrido",
+            "plaintext": mensagem,
+            "ciphertext": binascii.hexlify(pacote["ciphertext_aes"]).decode(),
+            "chave_aes_cifrada": binascii.hexlify(pacote["chave_aes_cifrada"]).decode(),
+            "nonce": binascii.hexlify(pacote["nonce"]).decode(),
+            "tag": binascii.hexlify(pacote["tag"]).decode(),
+            "decrypted": plaintext_destino,
+            "hash_original": calcular_hash(mensagem),
+            "timestamp": datetime.now().strftime("%H:%M:%S"),
+            "tempo_cripto_ms": tempo_cripto_ms,
+            "tempo_decripto_ms": tempo_decripto_ms,
         }
+    else:
+        try:
+            t0 = time.perf_counter()
+            ciphertext = criptografar(mensagem, chave_publica_destino)
+            tempo_cripto_ms = round((time.perf_counter() - t0) * 1000, 3)
+        except ValueError:
+            bits = estado.get("tamanho_chave", TAMANHO_CHAVE_PADRAO)
+            limite = limite_bytes_oaep(bits)
+            return {
+                "erro": f"Mensagem muito longa para RSA-{bits} com padding PKCS1_OAEP (limite de {limite} bytes em UTF-8). Ative o Modo Híbrido (RSA + AES) para mensagens maiores."
+            }
 
-    plaintext_destino = descriptografar(ciphertext, chave_privada_destino)
+        t0 = time.perf_counter()
+        plaintext_destino = descriptografar(ciphertext, chave_privada_destino)
+        tempo_decripto_ms = round((time.perf_counter() - t0) * 1000, 3)
 
-    registro = {
-        "remetente": remetente,
-        "destinatario": destinatario,
-        "plaintext": mensagem,
-        "ciphertext": binascii.hexlify(ciphertext).decode(),
-        "decrypted": plaintext_destino,
-        "hash_original": calcular_hash(mensagem),
-        "timestamp": datetime.now().strftime("%H:%M:%S"),
-    }
+        registro = {
+            "remetente": remetente,
+            "destinatario": destinatario,
+            "modo_cripto": "rsa",
+            "plaintext": mensagem,
+            "ciphertext": binascii.hexlify(ciphertext).decode(),
+            "decrypted": plaintext_destino,
+            "hash_original": calcular_hash(mensagem),
+            "timestamp": datetime.now().strftime("%H:%M:%S"),
+            "tempo_cripto_ms": tempo_cripto_ms,
+            "tempo_decripto_ms": tempo_decripto_ms,
+        }
 
     # Adicionar assinatura digital se o modo estiver ativado
     if estado.get("modo_assinatura", True):
@@ -175,6 +214,21 @@ def toggle_assinatura():
     return jsonify({"estado": estado_publico()})
 
 
+@app.route("/toggle-hibrido", methods=["POST"])
+def toggle_hibrido():
+    estado["modo_hibrido"] = not estado.get("modo_hibrido", False)
+    return jsonify({"estado": estado_publico()})
+
+
+@app.route("/benchmark", methods=["POST"])
+def benchmark():
+    data = request.get_json(silent=True) or {}
+    incluir_4096 = bool(data.get("incluir_4096", False))
+    tamanhos = (1024, 2048, 4096) if incluir_4096 else (1024, 2048)
+    resultados = executar_benchmark(tamanhos=tamanhos)
+    return jsonify({"resultados": resultados})
+
+
 @app.route("/info-chaves", methods=["GET"])
 def info_chaves():
     """Retorna informações educacionais sobre as chaves públicas"""
@@ -239,13 +293,27 @@ def simular_adulteracao_registro(indice, tipo="mensagem", texto_adulterado=None)
         registro["tipo_adulteracao"] = "ciphertext"
 
         try:
-            texto_decifrado = descriptografar(ciphertext_adulterado, chave_privada_destino)
+            if registro.get("modo_cripto") == "hibrido":
+                pacote_adulterado = {
+                    "chave_aes_cifrada": binascii.unhexlify(registro["chave_aes_cifrada"]),
+                    "nonce": binascii.unhexlify(registro["nonce"]),
+                    "tag": binascii.unhexlify(registro["tag"]),
+                    "ciphertext_aes": ciphertext_adulterado,
+                }
+                texto_decifrado = descriptografar_hibrido(pacote_adulterado, chave_privada_destino)
+            else:
+                texto_decifrado = descriptografar(ciphertext_adulterado, chave_privada_destino)
             registro["decrypted"] = texto_decifrado
             registro.pop("erro_descriptografia", None)
         except ValueError:
-            registro["erro_descriptografia"] = (
-                "Falha na descriptografia RSA-OAEP: o ciphertext foi corrompido/adulterado em trânsito."
-            )
+            if registro.get("modo_cripto") == "hibrido":
+                registro["erro_descriptografia"] = (
+                    "Falha na autenticação AES-256-GCM: a tag de integridade rejeitou o ciphertext adulterado."
+                )
+            else:
+                registro["erro_descriptografia"] = (
+                    "Falha na descriptografia RSA-OAEP: o ciphertext foi corrompido/adulterado em trânsito."
+                )
             registro["decrypted"] = "[Falha ao descriptografar — ciphertext adulterado]"
 
         hash_recebido = calcular_hash(registro["decrypted"])

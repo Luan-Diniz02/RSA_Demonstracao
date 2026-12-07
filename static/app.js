@@ -13,8 +13,13 @@ const mensagensContainer = document.getElementById("mensagens");
 const alerta = document.getElementById("alerta");
 const resetButton = document.getElementById("btn-reset");
 const selectTamanhoChave = document.getElementById("select-tamanho-chave");
+const toggleHibridoButton = document.getElementById("btn-toggle-hibrido");
+const statusHibrido = document.getElementById("status-hibrido");
 const toggleAssinaturaButton = document.getElementById("btn-toggle-assinatura");
 const statusAssinatura = document.getElementById("status-assinatura");
+const benchmarkButton = document.getElementById("btn-benchmark");
+const checkIncluir4096 = document.getElementById("check-incluir-4096");
+const benchmarkResultado = document.getElementById("benchmark-resultado");
 const infoChavesFernanda = document.getElementById("info-chaves-fernanda");
 const infoChavesFrank = document.getElementById("info-chaves-frank");
 const formularios = document.querySelectorAll("form[data-remetente]");
@@ -172,15 +177,37 @@ function criarRegistroHTML(registro, indice) {
         </div>
     ` : "";
 
+    const badgeModo = registro.modo_cripto === "hibrido"
+        ? '<span class="badge text-bg-info"><i class="bi bi-layers-fill"></i> Híbrido (RSA + AES-256-GCM)</span>'
+        : '<span class="badge text-bg-light border text-dark"><i class="bi bi-lock"></i> RSA Puro</span>';
+    const badgeTempos = (registro.tempo_cripto_ms !== undefined && registro.tempo_decripto_ms !== undefined)
+        ? `<span class="badge bg-light text-dark border"><i class="bi bi-stopwatch"></i> Cifrar: ${registro.tempo_cripto_ms} ms | Decifrar: ${registro.tempo_decripto_ms} ms</span>`
+        : "";
+    const detalhesHibrido = registro.modo_cripto === "hibrido" ? `
+        <details class="mt-2">
+            <summary class="text-muted small" style="cursor: pointer;">Ver envelope híbrido (chave AES cifrada, nonce e tag GCM)</summary>
+            <div class="mt-2 small">
+                <strong>Chave de sessão AES-256 cifrada com RSA (hex):</strong>
+                <code class="texto-cifrado d-block mt-1 mb-2">${registro.chave_aes_cifrada}</code>
+                <strong>Nonce GCM (hex):</strong> <code class="d-inline">${registro.nonce}</code><br>
+                <strong>Tag GCM (hex):</strong> <code class="d-inline">${registro.tag}</code>
+            </div>
+        </details>
+    ` : "";
+
     wrapper.innerHTML = `
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-2 mb-3">
             <div class="d-flex align-items-center flex-wrap gap-2">
                 <span class="badge text-bg-${corRemetente}">${iconeRemetente} ${capitalizar(registro.remetente)}</span>
                 <i class="bi bi-arrow-right"></i>
                 <span class="text-muted small">${iconeDestino} ${capitalizar(registro.destinatario)}</span>
+                ${badgeModo}
                 ${badgeAdulterada}
             </div>
-            <span class="badge bg-secondary"><i class="bi bi-clock"></i> ${registro.timestamp || new Date().toLocaleTimeString('pt-BR')}</span>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                ${badgeTempos}
+                <span class="badge bg-secondary"><i class="bi bi-clock"></i> ${registro.timestamp || new Date().toLocaleTimeString('pt-BR')}</span>
+            </div>
         </div>
         
         <div class="row">
@@ -205,8 +232,9 @@ function criarRegistroHTML(registro, indice) {
                     <div class="card-body">
                         <code class="texto-cifrado d-block">${registro.ciphertext}</code>
                         <small class="text-muted d-block mt-2">
-                            <i class="bi bi-shield-lock"></i> Criptografado com a chave pública de ${capitalizar(registro.destinatario)}
+                            <i class="bi bi-shield-lock"></i> ${registro.modo_cripto === "hibrido" ? `Mensagem cifrada com AES-256-GCM; chave AES protegida pela chave pública de ${capitalizar(registro.destinatario)}` : `Criptografado com a chave pública de ${capitalizar(registro.destinatario)}`}
                         </small>
+                        ${detalhesHibrido}
                     </div>
                 </div>
             </div>
@@ -310,6 +338,13 @@ function atualizarEstado(estado) {
         toggleAssinaturaButton.className = estadoAtual.modo_assinatura 
             ? "btn btn-outline-success" 
             : "btn btn-outline-secondary";
+    }
+    if (statusHibrido && toggleHibridoButton) {
+        const hibrido = Boolean(estadoAtual.modo_hibrido);
+        statusHibrido.textContent = hibrido ? "Híbrido (RSA + AES)" : "RSA Puro";
+        toggleHibridoButton.className = hibrido
+            ? "btn btn-info text-dark"
+            : "btn btn-outline-dark";
     }
     if (selectTamanhoChave && estadoAtual.tamanho_chave) {
         selectTamanhoChave.value = String(estadoAtual.tamanho_chave);
@@ -430,6 +465,86 @@ resetButton?.addEventListener("click", () => {
 
 selectTamanhoChave?.addEventListener("change", () => {
     reiniciarConversa(selectTamanhoChave.value);
+});
+
+toggleHibridoButton?.addEventListener("click", () => {
+    fetch("/toggle-hibrido", { method: "POST" })
+        .then((resposta) => lerJsonSeguro(resposta, "Nao foi possivel alterar o modo de criptografia."))
+        .then((dados) => {
+            atualizarEstado(dados.estado);
+            const msg = dados.estado.modo_hibrido
+                ? "Modo Híbrido (RSA + AES-256-GCM) ativado! Agora você pode enviar mensagens de qualquer tamanho."
+                : `Modo RSA Puro ativado (limite OAEP atual: ${dados.estado.limite_bytes} bytes).`;
+            mostrarAlerta("info", msg);
+        })
+        .catch((erro) => {
+            mostrarAlerta("danger", erro.message);
+        });
+});
+
+benchmarkButton?.addEventListener("click", () => {
+    const incluir4096 = Boolean(checkIncluir4096?.checked);
+    benchmarkButton.disabled = true;
+    benchmarkButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Executando...';
+    if (benchmarkResultado) {
+        benchmarkResultado.innerHTML = `<span class="text-muted">Medindo tempos${incluir4096 ? " (incluindo 4096 bits, aguarde alguns segundos)" : ""}...</span>`;
+    }
+
+    fetch("/benchmark", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ incluir_4096: incluir4096 }),
+    })
+        .then((resposta) => lerJsonSeguro(resposta, "Nao foi possivel executar o benchmark."))
+        .then((dados) => {
+            if (!benchmarkResultado) {
+                return;
+            }
+            const linhas = dados.resultados.map((r) => `
+                <tr>
+                    <td><strong>RSA-${r.bits}</strong></td>
+                    <td>${r.limite_rsa_bytes} bytes</td>
+                    <td>${r.geracao_ms} ms</td>
+                    <td>${r.rsa_cripto_ms} ms</td>
+                    <td>${r.rsa_decripto_ms} ms</td>
+                    <td>${r.hibrido_cripto_ms} ms</td>
+                    <td>${r.hibrido_decripto_ms} ms</td>
+                    <td>${r.assinar_ms} ms</td>
+                    <td>${r.verificar_ms} ms</td>
+                </tr>
+            `).join("");
+
+            benchmarkResultado.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped table-bordered mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Chave</th>
+                                <th>Limite RSA Puro</th>
+                                <th>Gerar Par</th>
+                                <th>RSA Cifrar</th>
+                                <th>RSA Decifrar</th>
+                                <th>Híbrido Cifrar</th>
+                                <th>Híbrido Decifrar</th>
+                                <th>Assinar</th>
+                                <th>Verificar</th>
+                            </tr>
+                        </thead>
+                        <tbody>${linhas}</tbody>
+                    </table>
+                </div>
+            `;
+        })
+        .catch((erro) => {
+            mostrarAlerta("danger", erro.message);
+            if (benchmarkResultado) {
+                benchmarkResultado.textContent = "Erro ao executar o benchmark.";
+            }
+        })
+        .finally(() => {
+            benchmarkButton.disabled = false;
+            benchmarkButton.innerHTML = '<i class="bi bi-play-fill"></i> Executar Benchmark';
+        });
 });
 
 toggleAssinaturaButton?.addEventListener("click", () => {
