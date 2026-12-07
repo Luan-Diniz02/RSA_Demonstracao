@@ -1,4 +1,5 @@
 import binascii
+from datetime import datetime
 from flask import Flask, render_template, request, jsonify
 from rsa_utils import (
     gerar_par_chaves, criptografar, descriptografar,
@@ -57,7 +58,13 @@ def registrar_envio(remetente, mensagem):
         chave_publica_remetente = estado["chave_publica_frank"]
 
     # Criptografar mensagem
-    ciphertext = criptografar(mensagem, chave_publica_destino)
+    try:
+        ciphertext = criptografar(mensagem, chave_publica_destino)
+    except ValueError:
+        return {
+            "erro": "Mensagem muito longa para RSA-2048 com padding PKCS1_OAEP (limite de 214 bytes em UTF-8)."
+        }
+
     plaintext_destino = descriptografar(ciphertext, chave_privada_destino)
 
     registro = {
@@ -67,6 +74,7 @@ def registrar_envio(remetente, mensagem):
         "ciphertext": binascii.hexlify(ciphertext).decode(),
         "decrypted": plaintext_destino,
         "hash_original": calcular_hash(mensagem),
+        "timestamp": datetime.now().strftime("%H:%M:%S"),
     }
 
     # Adicionar assinatura digital se o modo estiver ativado
@@ -74,8 +82,8 @@ def registrar_envio(remetente, mensagem):
         assinatura = assinar_mensagem(mensagem, chave_privada_remetente)
         registro["assinatura"] = binascii.hexlify(assinatura).decode()
         
-        # Verificar assinatura
-        assinatura_valida = verificar_assinatura(mensagem, assinatura, chave_publica_remetente)
+        # Verificar assinatura sobre a mensagem recebida pelo destinatário
+        assinatura_valida = verificar_assinatura(plaintext_destino, assinatura, chave_publica_remetente)
         registro["assinatura_valida"] = assinatura_valida
         
         # Verificar integridade comparando hash

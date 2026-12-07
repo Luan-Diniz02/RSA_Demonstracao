@@ -1,14 +1,15 @@
-# 🔐 RSA Demonstração
+# 🔐 Sistema Didático de Criptografia Assimétrica RSA
 
 <div align="center">
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
-![Cryptography](https://img.shields.io/badge/Cryptography-00599C?style=for-the-badge&logo=letsencrypt&logoColor=white)
+![PyCryptodome](https://img.shields.io/badge/PyCryptodome-00599C?style=for-the-badge&logo=letsencrypt&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap_5-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
 
-**Demonstração Interativa do Algoritmo de Criptografia RSA**
+**Demonstração interativa de Criptografia Assimétrica RSA, Assinatura Digital e Integridade com SHA-256**
 
-[Sobre](#-sobre) • [Funcionalidades](#-funcionalidades) • [Como Executar](#-como-executar) • [Tecnologias](#-tecnologias) • [Conceitos](#-conceitos)
+[Sobre](#-sobre) • [Funcionalidades](#-funcionalidades) • [Como Executar](#-como-executar) • [Estrutura](#-estrutura-do-projeto) • [API](#-endpoints-da-api-web) • [Documentação](#-documentação-complementar)
 
 </div>
 
@@ -16,56 +17,45 @@
 
 ## 📖 Sobre
 
-Projeto educacional que demonstra o funcionamento do **algoritmo RSA** (Rivest-Shamir-Adleman), um dos sistemas de criptografia de chave pública mais utilizados no mundo para comunicações seguras na internet.
+Projeto educacional desenvolvido para a disciplina de **Segurança de Sistemas Computacionais**, demonstrando na prática o funcionamento do algoritmo **RSA (Rivest-Shamir-Adleman)**, **Assinatura Digital** e **verificação de integridade via hash SHA-256**.
 
-O projeto simula uma conversa criptografada entre **Fernanda** e **Frank**, mostrando em tempo real:
-- 📝 Mensagem original (plaintext)
-- 🔒 Texto criptografado (ciphertext em hexadecimal)
-- 🔓 Texto decifrado (plaintext recuperado)
-
-### 🎯 Objetivo
-
-Ilustrar de forma prática e visual os conceitos de:
-- **Criptografia de chave pública/privada**
-- **Assinatura digital**
-- **Comunicação segura**
-- **Algoritmos matemáticos aplicados à segurança**
+A aplicação simula uma conversa segura entre **Fernanda** e **Frank**, exibindo em tempo real:
+- 📝 **Mensagem original** (texto em claro)
+- 🔒 **Texto cifrado** (ciphertext em hexadecimal, usando RSA-2048 + `PKCS1_OAEP`)
+- 🔓 **Mensagem descriptografada** (recuperada com a chave privada do destinatário)
+- ✍️ **Assinatura digital** (`PKCS#1 v1.5` com SHA-256) e verificação de autenticidade/não-repúdio
+- ✅ **Verificação de integridade** (comparação entre hash SHA-256 original e recebido)
 
 ---
 
 ## ✨ Funcionalidades
 
-### 🖥️ Interface CLI (Command Line)
-- ✅ Conversa interativa no terminal
-- ✅ Mensagens entre Fernanda e Frank
-- ✅ Exibição de ciphertext em tempo real
-- ✅ Geração automática de chaves RSA
+### 🌐 Interface Web (`conversa_rsa.py`)
+- ✅ Chat interativo entre **Fernanda** (azul) e **Frank** (verde)
+- ✅ Visualização passo a passo na linha do tempo: `Original → Cifrado → Descriptografado`
+- ✅ Botão para ativar/desativar **Assinatura Digital** em tempo real
+- ✅ Verificação de **integridade** com exibição dos hashes SHA-256 original e recebido
+- ✅ Botão **Nova conversa** que regenera os pares de chaves RSA-2048 e limpa o histórico
+- ✅ Validação do limite de tamanho de bloco do RSA-2048 OAEP (214 bytes)
 
-### 🌐 Interface Web (Flask)
-- ✅ Dashboard responsivo e moderno
-- ✅ Visualização passo-a-passo da criptografia
-- ✅ Formulários separados para cada participante
-- ✅ Exibição visual do processo completo
-- ✅ Botão para nova conversa (regenera chaves)
+### 🖥️ Interface CLI (`conversa_cli.py`)
+- ✅ Conversa interativa no terminal entre Fernanda e Frank
+- ✅ Demonstração direta de geração de chaves, criptografia e descriptografia RSA
+- ✅ Comando `sair` para encerrar a sessão
 
-### 🔐 Segurança
-- ✅ Geração de pares de chaves (pública/privada)
-- ✅ Criptografia RSA com PyCryptodome
-- ✅ Descriptografia automática
-- ✅ Demonstração de integridade das mensagens
+> **Nota:** o modo CLI foca exclusivamente em criptografia e descriptografia RSA. Os recursos de assinatura digital e verificação de integridade com SHA-256 estão disponíveis no modo Web.
 
 ---
 
-## 🛠 Tecnologias
+## 🛠️ Tecnologias e Algoritmos
 
-### Core
-- **Python 3.10+** - Linguagem principal
-- **PyCryptodome** - Biblioteca criptográfica
-- **Flask** - Framework web minimalista
-
-### Algoritmo
-- **RSA (Rivest-Shamir-Adleman)** - Criptografia assimétrica
-- **Chaves de 2048 bits** - Padrão seguro
+- **Backend:** Python 3.10+ e Flask (`>=2.2,<3.0`)
+- **Criptografia:** PyCryptodome (`>=3.19,<4.0`)
+  - **RSA-2048:** geração de pares de chaves (pública e privada)
+  - **PKCS1_OAEP:** padding seguro para cifragem/decifragem RSA
+  - **PKCS#1 v1.5 + SHA-256:** assinatura digital e verificação
+  - **SHA-256:** função hash criptográfica para verificação de integridade
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+), Bootstrap 5.3 e Bootstrap Icons
 
 ---
 
@@ -74,234 +64,157 @@ Ilustrar de forma prática e visual os conceitos de:
 ### Pré-requisitos
 
 ```bash
-# Python 3.10 ou superior
+# Verifique a versão do Python (3.10+)
 python --version
 
-# Instalar dependências
+# (Opcional) Crie e ative um ambiente virtual
+python -m venv .venv
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# Linux/macOS:
+source .venv/bin/activate
+
+# Instale as dependências
 pip install -r requirements.txt
 ```
 
-Ou manualmente:
-```bash
-pip install pycryptodome flask
-```
-
----
-
-### 1️⃣ **Modo CLI** (Linha de Comando)
-
-```bash
-python conversa_cli.py
-```
-
-**Uso:**
-- Digite as mensagens alternadamente entre Fernanda e Frank
-- Observe o ciphertext sendo gerado
-- Digite `sair` para encerrar
-
-**Exemplo de saída:**
-```
-🔐 Conversa Criptografada - RSA
-Fernanda: Olá Frank!
-  🔒 Ciphertext: 3a4f5b2c1d...
-  🔓 Frank recebe: Olá Frank!
-
-Frank: Olá Fernanda!
-  🔒 Ciphertext: 7e8f9a0b2c...
-  🔓 Fernanda recebe: Olá Fernanda!
-```
-
----
-
-### 2️⃣ **Modo Web** (Interface Visual)
+### 1️⃣ Modo Web (Interface Visual)
 
 ```bash
 python conversa_rsa.py
 ```
 
-Acesse no navegador:
-```
-http://127.0.0.1:5000/
+Acesse no navegador: `http://127.0.0.1:5000`
+
+### 2️⃣ Modo CLI (Linha de Comando)
+
+```bash
+python conversa_cli.py
 ```
 
-**Recursos da interface:**
-- 📨 Formulários para Fernanda e Frank
-- 🔍 Visualização detalhada do processo
-- 🔄 Botão "Nova conversa" (regenera chaves)
-- 📊 Exibição de estatísticas
+**Exemplo de saída:**
+```text
+--- 1. Geracao do Par de Chaves (Fernanda e Frank) ---
+Frank e Fernanda compartilham suas chaves publicas.
+
+Fernanda -> Frank: Olá Frank!
+Mensagem criptografada por Fernanda:
+3a4f5b2c1d...
+Frank leu: Olá Frank!
+
+Frank -> Fernanda: sair
+Frank encerrou a conversa.
+```
+
+### 3️⃣ Executar os Testes Unitários
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ---
 
 ## 📂 Estrutura do Projeto
 
-```
-RSA_Demonstracao/
-├── rsa_utils.py              # Funções RSA (geração, criptografia, descriptografia)
-├── conversa_cli.py           # Interface CLI
-├── conversa_rsa.py           # Aplicação Flask (backend)
-├── templates/                # Frontend HTML
-│   └── index.html           # Interface web
-├── static/                   # CSS e JavaScript
-│   ├── style.css
-│   └── script.js
-├── requirements.txt          # Dependências
-├── README.md                # Este arquivo
-├── README_COMPLETO.md       # Documentação detalhada
-├── GUIA_RAPIDO.md           # Tutorial rápido
-└── EXEMPLOS_EDUCACIONAIS.md # Exemplos didáticos
-```
-
----
-
-## 🔐 Conceitos de Criptografia RSA
-
-### Como Funciona?
-
-1️⃣ **Geração de Chaves**
-- Cada pessoa gera um **par de chaves** (pública + privada)
-- Chave pública: compartilhada com todos
-- Chave privada: mantida em segredo
-
-2️⃣ **Criptografia**
-- Remetente usa a **chave pública** do destinatário
-- Mensagem é transformada em ciphertext
-
-3️⃣ **Descriptografia**
-- Destinatário usa sua **chave privada**
-- Recupera a mensagem original
-
-### 🧮 Matemática Simplificada
-
-```
-C = M^e mod n    (Criptografar)
-M = C^d mod n    (Descriptografar)
-
-Onde:
-- M = mensagem
-- C = ciphertext
-- (e, n) = chave pública
-- (d, n) = chave privada
+```text
+RSA/
+├── README.md                      # Documentação principal
+├── requirements.txt               # Dependências Python
+├── .gitignore                     # Arquivos ignorados pelo Git
+├── rsa_utils.py                   # Funções RSA (chaves, cifragem, assinatura e hash)
+├── conversa_rsa.py                # Aplicação Web Flask e rotas da API
+├── conversa_cli.py                # Versão de linha de comando (CLI)
+├── templates/
+│   └── index.html                 # Interface web principal
+├── static/
+│   ├── app.js                     # Lógica do frontend e chamadas à API
+│   └── styles.css                 # Estilos customizados
+├── docs/
+│   ├── GUIA_RAPIDO.md             # Tutorial passo a passo e roteiro de apresentação
+│   └── EXEMPLOS_EDUCACIONAIS.md   # Roteiros didáticos, atividades e FAQ
+└── tests/
+    └── test_rsa_utils.py          # Testes unitários do módulo criptográfico e da API
 ```
 
 ---
 
-## 💡 Aplicações Reais do RSA
+## 🔌 Endpoints da API Web
 
-### 🌐 Internet e Web
-- **HTTPS/SSL/TLS** - Conexões seguras
-- **Certificados digitais** - Autenticação de sites
-- **VPNs** - Redes privadas virtuais
+O servidor Flask ([conversa_rsa.py](conversa_rsa.py)) expõe as seguintes rotas:
 
-### 💳 Pagamentos e Finanças
-- **Transações bancárias online**
-- **Criptomoedas** - Assinaturas digitais
-- **PIX e cartões** - Proteção de dados
-
-### 📱 Plataformas de Delivery
-- **Gaudium/Machine** - Proteção de dados de motoristas e clientes
-- **Sistemas de pagamento** - Transações seguras
-- **APIs** - Autenticação entre serviços
-
-### ✉️ Comunicação
-- **E-mail criptografado** (PGP/GPG)
-- **Mensagens seguras**
-- **Assinaturas digitais**
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `GET` | `/` | Renderiza a interface web principal ([templates/index.html](templates/index.html)) |
+| `POST` | `/mensagem` | Envia uma mensagem (`{"remetente": "fernanda" \| "frank", "mensagem": "..."}`), cifra, decifra e (se ativo) assina e valida integridade |
+| `POST` | `/reset` | Regenera os pares de chaves RSA-2048 de Fernanda e Frank e reinicia o histórico |
+| `POST` | `/toggle-assinatura` | Alterna o modo de assinatura digital (`ON` / `OFF`) |
+| `GET` | `/estado` | Retorna o estado público atual da conversa (`mensagens`, `encerrada`, `modo_assinatura`) |
+| `GET` | `/info-chaves` | Retorna metadados educacionais das chaves públicas (prefixo do módulo `n`, expoente `e` e tamanho em bits) |
 
 ---
 
-## 📊 Complexidade Computacional
+## 🔐 Conceitos Demonstrados
 
-| Operação | Complexidade |
-|----------|-------------|
-| Geração de chaves | O(k³) |
-| Criptografia | O(k²) |
-| Descriptografia | O(k³) |
+### Os 4 Pilares da Segurança
+1. **Confidencialidade (RSA-2048 + PKCS1_OAEP):** a mensagem é cifrada com a chave pública do destinatário e só pode ser decifrada com sua chave privada.
+2. **Autenticidade (Assinatura Digital):** o remetente assina a mensagem com sua chave privada; o destinatário confirma a autoria usando a chave pública do remetente.
+3. **Integridade (SHA-256):** o hash SHA-256 é calculado antes do envio e após a descriptografia; hashes idênticos comprovam ausência de adulteração.
+4. **Não-repúdio:** como apenas o remetente detém sua chave privada, não pode negar a autoria de uma mensagem com assinatura válida.
 
-*k = número de bits da chave (2048 bits neste projeto)*
+### Fluxo de Comunicação
+
+```text
+[Remetente]
+  1. Escreve a mensagem
+  2. Calcula hash SHA-256
+  3. (Se ativo) Assina o hash com sua chave privada
+  4. Criptografa a mensagem com a chave pública do destinatário
+        ↓
+[Destinatário]
+  5. Descriptografa com sua chave privada
+  6. (Se ativo) Verifica a assinatura com a chave pública do remetente
+  7. Calcula o hash da mensagem recebida e compara com o original
+```
+
+### Matemática Simplificada
+
+$$C = M^e \bmod n \quad \text{(Criptografar)}$$
+
+$$M = C^d \bmod n \quad \text{(Descriptografar)}$$
+
+Onde $M$ é a mensagem, $C$ é o texto cifrado, $(e, n)$ é a chave pública e $(d, n)$ é a chave privada. Na prática, este projeto usa padding `PKCS1_OAEP` sobre chaves de 2048 bits, limitando cada mensagem a **214 bytes** em UTF-8 (em sistemas reais, usa-se criptografia híbrida combinando RSA com AES para mensagens maiores).
 
 ---
 
-## 🎓 Conceitos Educacionais
+## 📚 Documentação Complementar
 
-Este projeto demonstra:
-- ✅ **Criptografia Assimétrica** vs Simétrica
-- ✅ **Teoria dos Números** (primos, módulo)
-- ✅ **Segurança da Informação**
-- ✅ **APIs REST** (na versão web)
-- ✅ **Visualização de Algoritmos**
+- 📘 [Guia Rápido de Uso](docs/GUIA_RAPIDO.md) — passo a passo de testes na interface e roteiro cronometrado para apresentações
+- 🎓 [Exemplos Educacionais](docs/EXEMPLOS_EDUCACIONAIS.md) — 7 roteiros didáticos, cenários teóricos de ataque, atividades práticas e perguntas frequentes
 
 ---
 
 ## 🔄 Roadmap
 
-- [ ] Adicionar benchmark de performance
-- [ ] Implementar múltiplas conversas simultâneas
-- [ ] Adicionar assinatura digital
-- [ ] Implementar tamanhos de chave configuráveis
-- [ ] Adicionar gráficos de visualização
-- [ ] Criar modo de demonstração passo-a-passo
-- [ ] Implementar comparação com outros algoritmos
+- [x] Criptografia e descriptografia RSA-2048 (PKCS1_OAEP)
+- [x] Assinatura digital (PKCS#1 v1.5 + SHA-256) e verificação de integridade
+- [x] Testes unitários automatizados
+- [ ] Exibir metadados das chaves públicas na interface usando `/info-chaves`
+- [ ] Permitir simulação prática de adulteração de ciphertext/mensagem na interface
+- [ ] Implementar tamanhos de chave configuráveis (1024, 2048, 4096 bits)
+- [ ] Adicionar benchmark de desempenho e modo de criptografia híbrida (RSA + AES)
 
 ---
 
-## ⚠️ Observações Importantes
+## ⚠️ Aviso Educacional
 
-### ⚡ Uso Educacional
-- Este projeto é para **fins didáticos**
-- **NÃO use em produção** sem auditoria de segurança
-- Para sistemas reais, use bibliotecas homologadas
-
-### 🔑 Chaves
-- Chaves são **regeneradas** a cada execução
-- Demonstração usa chaves de 2048 bits
-- Produção geralmente usa 2048-4096 bits
-
-### 🎯 Propósito
-- Visualizar o funcionamento do RSA
-- Entender criptografia de chave pública
-- Base para estudos de segurança
-
----
-
-## 🤝 Contribuindo
-
-Contribuições educacionais são bem-vindas:
-1. Fork o projeto
-2. Crie uma branch (`git checkout -b feature/MelhoriaEducacional`)
-3. Commit suas mudanças (`git commit -m 'Adiciona exemplo de...'`)
-4. Push para a branch (`git push origin feature/MelhoriaEducacional`)
-5. Abra um Pull Request
-
----
-
-## 📚 Referências
-
-- [RSA Algorithm - Wikipedia](https://en.wikipedia.org/wiki/RSA_(cryptosystem))
-- [PyCryptodome Documentation](https://www.pycryptodome.org/)
-- [Flask Documentation](https://flask.palletsprojects.com/)
-- [Introduction to Modern Cryptography](https://www.cs.umd.edu/~jkatz/imc.html)
+Este projeto tem **finalidade estritamente didática**:
+- Simula comunicação local em memória (sem persistência ou transporte em rede real).
+- As chaves são regeneradas a cada inicialização ou ao clicar em **Nova conversa**.
+- **Não deve ser utilizado em ambiente de produção.**
 
 ---
 
 ## 👨‍💻 Autor
 
-**Luan Diniz**
-
-- GitHub: [@Luan-Diniz02](https://github.com/Luan-Diniz02)
-- Projeto desenvolvido para **Estrutura de Dados e Segurança da Informação**
-
----
-
-## 📄 Licença
-
-Este projeto é de código aberto e está disponível para fins educacionais.
-
----
-
-<div align="center">
-
-**🔐 Segurança é fundamental em sistemas modernos!**
-
-*Desenvolvido com foco em educação e boas práticas de criptografia*
-
-</div>
+**Luan Diniz** — [@Luan-Diniz02](https://github.com/Luan-Diniz02)  
+Desenvolvido para a disciplina de **Segurança de Sistemas Computacionais**.

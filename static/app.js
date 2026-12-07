@@ -141,7 +141,7 @@ function criarRegistroHTML(registro) {
                 <i class="bi bi-arrow-right"></i>
                 <span class="text-muted small">${iconeDestino} ${capitalizar(registro.destinatario)}</span>
             </div>
-            <span class="badge bg-secondary"><i class="bi bi-clock"></i> ${new Date().toLocaleTimeString('pt-BR')}</span>
+            <span class="badge bg-secondary"><i class="bi bi-clock"></i> ${registro.timestamp || new Date().toLocaleTimeString('pt-BR')}</span>
         </div>
         
         <div class="row">
@@ -344,6 +344,4 @@ toggleAssinaturaButton?.addEventListener("click", () => {
         });
 });
 
-renderizarMensagens();
-bloquearInterface(estadoAtual.encerrada);
 atualizarEstado(estadoAtual);

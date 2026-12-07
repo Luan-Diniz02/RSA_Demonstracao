@@ -7,7 +7,7 @@
    pip install -r requirements.txt
    ```
 
-2. **Executar o servidor**:
+2. **Executar o servidor web**:
    ```bash
    python conversa_rsa.py
    ```
@@ -15,12 +15,14 @@
 3. **Abrir no navegador**:
    - http://localhost:5000 ou http://127.0.0.1:5000
 
+> **Alternativa via terminal (CLI):** execute `python conversa_cli.py` para testar apenas a criptografia e descriptografia RSA no terminal.
+
 ## 📝 Guia Passo a Passo para Teste
 
 ### Teste Básico - Criptografia RSA
 
 1. **Digite uma mensagem** no campo de Fernanda
-   - Exemplo: "Olá Frank, esta é uma mensagem secreta!"
+   - Exemplo: `"Olá Frank, esta é uma mensagem secreta!"`
 
 2. **Clique em "Enviar e Criptografar"**
 
@@ -38,13 +40,13 @@
 2. **Envie uma mensagem** de qualquer usuário
 
 3. **Observe os painéis extras**:
-   
+
    **Painel de Assinatura Digital:**
    - ✅ Status: Válida (com ícone verde)
    - ✅ Autenticidade confirmada
    - ✅ Não-repúdio garantido
-   - Ver assinatura em hexadecimal (clique em "Ver assinatura")
-   
+   - Ver assinatura em hexadecimal (clique em "Ver assinatura (hex)")
+
    **Painel de Integridade:**
    - ✅ Status: Preservada
    - ✅ Hash SHA-256 Original
@@ -65,7 +67,7 @@
 ### Teste - Nova Conversa
 
 1. **Clique em "Nova conversa"**
-   - Novas chaves RSA são geradas
+   - Novas chaves RSA de 2048 bits são geradas
    - Histórico de mensagens é limpo
    - Sistema reiniciado
 
@@ -74,13 +76,13 @@
 ### Durante o Uso, Note:
 
 1. **Criptografia Assimétrica**:
-   - Mensagem cifrada com chave pública do DESTINATÁRIO
-   - Descriptografada com chave privada do DESTINATÁRIO
+   - Mensagem cifrada com chave pública do **DESTINATÁRIO**
+   - Descriptografada com chave privada do **DESTINATÁRIO**
    - Texto cifrado é ilegível (hexadecimal)
 
 2. **Assinatura Digital**:
-   - Assinada com chave privada do REMETENTE
-   - Verificada com chave pública do REMETENTE
+   - Assinada com chave privada do **REMETENTE**
+   - Verificada com chave pública do **REMETENTE**
    - Prova autenticidade e não-repúdio
 
 3. **Integridade**:
@@ -92,10 +94,11 @@
 
 ### Experimente:
 
-1. **Mensagens diferentes**:
-   - Curtas: "Oi!"
-   - Longas: Vários parágrafos
-   - Observe o tamanho do texto cifrado
+1. **Mensagens de tamanhos diferentes**:
+   - Curtas: `"Oi!"`
+   - Médias: Uma frase completa (até **214 bytes** em UTF-8 — limite do RSA-2048 com padding PKCS1_OAEP)
+   - Observe que o texto cifrado tem sempre **512 caracteres hexadecimais (256 bytes)**, independentemente do tamanho da mensagem
+   - Experimente enviar uma mensagem acima de 214 bytes para ver a limitação prática do RSA puro (motivo pelo qual sistemas reais usam criptografia híbrida)
 
 2. **Múltiplas mensagens**:
    - Crie uma conversa completa
@@ -145,30 +148,30 @@
 
 ### Servidor não inicia:
 ```bash
-pip install flask pycryptodome
+pip install -r requirements.txt
 python conversa_rsa.py
 ```
 
 ### Página não carrega:
 - Verifique se o servidor está rodando
 - Acesse http://127.0.0.1:5000
-- Verifique porta 5000 disponível
+- Verifique se a porta 5000 está disponível
 
 ### Mensagem não aparece:
-- Verifique console do navegador (F12)
-- Recarregue a página
-- Clique em "Nova conversa"
+- Verifique o console do navegador (F12)
+- Verifique se a mensagem não excedeu o limite de 214 bytes do RSA-2048 OAEP
+- Recarregue a página ou clique em "Nova conversa"
 
 ## 📚 Próximos Passos
 
 Após dominar o básico:
 
-1. Leia o [README_COMPLETO.md](README_COMPLETO.md) para detalhes técnicos
-2. Examine o código-fonte:
-   - `rsa_utils.py`: Funções de criptografia
-   - `conversa_rsa.py`: Lógica do servidor
+1. Leia o [README.md](../README.md) para detalhes técnicos e documentação da API
+2. Consulte os [Exemplos Educacionais](EXEMPLOS_EDUCACIONAIS.md) para roteiros de aula e atividades
+3. Examine o código-fonte:
+   - `rsa_utils.py`: Funções de criptografia e assinatura
+   - `conversa_rsa.py`: Lógica do servidor Flask
    - `static/app.js`: Interface interativa
-3. Experimente modificar mensagens e observar comportamento
 
 ---
 

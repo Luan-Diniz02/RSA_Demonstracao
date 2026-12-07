@@ -1,0 +1,146 @@
+import unittest
+
+import conversa_rsa
+from rsa_utils import (
+    assinar_mensagem,
+    calcular_hash,
+    criptografar,
+    descriptografar,
+    gerar_par_chaves,
+    verificar_assinatura,
+)
+
+
+class TestRsaUtils(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.chave_a = gerar_par_chaves(2048)
+        cls.chave_b = gerar_par_chaves(2048)
+
+    def test_gerar_par_chaves_tamanho(self):
+        self.assertEqual(self.chave_a.size_in_bits(), 2048)
+        self.assertTrue(self.chave_a.has_private())
+        self.assertFalse(self.chave_a.publickey().has_private())
+
+    def test_criptografar_e_descriptografar_sucesso(self):
+        mensagem = "Olá Frank! Mensagem com acentuação e símbolos: R$ 100,00."
+        ciphertext = criptografar(mensagem, self.chave_b.publickey())
+
+        self.assertEqual(len(ciphertext), 256)
+        self.assertEqual(descriptografar(ciphertext, self.chave_b), mensagem)
+
+    def test_descriptografar_com_chave_errada_falha(self):
+        ciphertext = criptografar("Segredo", self.chave_b.publickey())
+        with self.assertRaises(ValueError):
+            descriptografar(ciphertext, self.chave_a)
+
+    def test_criptografar_mensagem_maior_que_limite_oaep_falha(self):
+        mensagem_longa = "A" * 215  # Limite do RSA-2048 PKCS1_OAEP (SHA-1) é 214 bytes
+        with self.assertRaises(ValueError):
+            criptografar(mensagem_longa, self.chave_b.publickey())
+
+    def test_assinar_e_verificar_assinatura_valida(self):
+        mensagem = "Confirmo a transação."
+        assinatura = assinar_mensagem(mensagem, self.chave_a)
+        self.assertTrue(verificar_assinatura(mensagem, assinatura, self.chave_a.publickey()))
+
+    def test_verificar_assinatura_detecta_adulteracao(self):
+        mensagem = "Transfira R$ 100"
+        assinatura = assinar_mensagem(mensagem, self.chave_a)
+        self.assertFalse(
+            verificar_assinatura("Transfira R$ 1000", assinatura, self.chave_a.publickey())
+        )
+
+    def test_verificar_assinatura_detecta_chave_errada(self):
+        mensagem = "Mensagem autêntica"
+        assinatura = assinar_mensagem(mensagem, self.chave_a)
+        self.assertFalse(verificar_assinatura(mensagem, assinatura, self.chave_b.publickey()))
+
+    def test_calcular_hash_sha256(self):
+        hash1 = calcular_hash("teste")
+        hash2 = calcular_hash("teste")
+        hash3 = calcular_hash("Teste")
+
+        self.assertEqual(len(hash1), 64)
+        self.assertEqual(hash1, hash2)
+        self.assertNotEqual(hash1, hash3)
+
+
+class TestConversaRsaApi(unittest.TestCase):
+    def setUp(self):
+        conversa_rsa.app.config["TESTING"] = True
+        self.client = conversa_rsa.app.test_client()
+        conversa_rsa.reset_estado()
+
+    def test_enviar_mensagem_com_assinatura(self):
+        resp = self.client.post(
+            "/mensagem",
+            json={"remetente": "fernanda", "mensagem": "Olá Frank!"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        dados = resp.get_json()
+        msg = dados["mensagem"]
+
+        self.assertEqual(msg["plaintext"], "Olá Frank!")
+        self.assertEqual(msg["decrypted"], "Olá Frank!")
+        self.assertTrue(msg["assinatura_valida"])
+        self.assertTrue(msg["integridade"])
+        self.assertIn("timestamp", msg)
+
+    def test_toggle_assinatura_desativa_campos_de_assinatura(self):
+        resp_toggle = self.client.post("/toggle-assinatura")
+        self.assertEqual(resp_toggle.status_code, 200)
+        self.assertFalse(resp_toggle.get_json()["estado"]["modo_assinatura"])
+
+        resp_msg = self.client.post(
+            "/mensagem",
+            json={"remetente": "frank", "mensagem": "Sem assinatura"},
+        )
+        self.assertEqual(resp_msg.status_code, 200)
+        msg = resp_msg.get_json()["mensagem"]
+        self.assertNotIn("assinatura", msg)
+        self.assertNotIn("assinatura_valida", msg)
+
+    def test_mensagem_muito_longa_retorna_400(self):
+        resp = self.client.post(
+            "/mensagem",
+            json={"remetente": "fernanda", "mensagem": "X" * 300},
+        )
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("erro", resp.get_json())
+
+    def test_remetente_invalido_retorna_400(self):
+        resp = self.client.post(
+            "/mensagem",
+            json={"remetente": "eve", "mensagem": "Invasão"},
+        )
+        self.assertEqual(resp.status_code, 400)
+
+    def test_comando_sair_encerra_conversa(self):
+        resp = self.client.post(
+            "/mensagem",
+            json={"remetente": "fernanda", "mensagem": "sair"},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.get_json()["encerrada"])
+
+        resp_depois = self.client.post(
+            "/mensagem",
+            json={"remetente": "frank", "mensagem": "Ainda aí?"},
+        )
+        self.assertEqual(resp_depois.status_code, 400)
+
+    def test_info_chaves_e_estado(self):
+        resp_info = self.client.get("/info-chaves")
+        self.assertEqual(resp_info.status_code, 200)
+        info = resp_info.get_json()
+        self.assertEqual(info["fernanda"]["tamanho_bits"], 2048)
+        self.assertEqual(info["frank"]["tamanho_bits"], 2048)
+
+        resp_estado = self.client.get("/estado")
+        self.assertEqual(resp_estado.status_code, 200)
+        self.assertIn("estado", resp_estado.get_json())
+
+
+if __name__ == "__main__":
+    unittest.main()
