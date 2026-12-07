@@ -10,12 +10,25 @@ from rsa_utils import (
 app = Flask(__name__)
 
 
+TAMANHOS_CHAVE_PERMITIDOS = {1024, 2048, 4096}
+TAMANHO_CHAVE_PADRAO = 2048
+
 estado = {}
 
 
-def reset_estado():
-    estado["chave_frank"] = gerar_par_chaves()
-    estado["chave_fernanda"] = gerar_par_chaves()
+def limite_bytes_oaep(tamanho_bits):
+    """Retorna o limite máximo em bytes para RSA PKCS1_OAEP (SHA-1 padrão)."""
+    return (tamanho_bits // 8) - 42
+
+
+def reset_estado(tamanho_chave=None):
+    bits = tamanho_chave if tamanho_chave is not None else estado.get("tamanho_chave", TAMANHO_CHAVE_PADRAO)
+    if bits not in TAMANHOS_CHAVE_PERMITIDOS:
+        raise ValueError("Tamanho de chave invalido. Use 1024, 2048 ou 4096 bits.")
+
+    estado["tamanho_chave"] = bits
+    estado["chave_frank"] = gerar_par_chaves(bits)
+    estado["chave_fernanda"] = gerar_par_chaves(bits)
     estado["chave_publica_frank"] = estado["chave_frank"].publickey()
     estado["chave_publica_fernanda"] = estado["chave_fernanda"].publickey()
     estado["mensagens"] = []
@@ -27,10 +40,13 @@ reset_estado()
 
 
 def estado_publico():
+    bits = estado.get("tamanho_chave", TAMANHO_CHAVE_PADRAO)
     return {
         "mensagens": estado["mensagens"],
         "encerrada": estado["encerrada"],
         "modo_assinatura": estado.get("modo_assinatura", True),
+        "tamanho_chave": bits,
+        "limite_bytes": limite_bytes_oaep(bits),
     }
 
 
@@ -61,8 +77,10 @@ def registrar_envio(remetente, mensagem):
     try:
         ciphertext = criptografar(mensagem, chave_publica_destino)
     except ValueError:
+        bits = estado.get("tamanho_chave", TAMANHO_CHAVE_PADRAO)
+        limite = limite_bytes_oaep(bits)
         return {
-            "erro": "Mensagem muito longa para RSA-2048 com padding PKCS1_OAEP (limite de 214 bytes em UTF-8)."
+            "erro": f"Mensagem muito longa para RSA-{bits} com padding PKCS1_OAEP (limite de {limite} bytes em UTF-8)."
         }
 
     plaintext_destino = descriptografar(ciphertext, chave_privada_destino)
@@ -129,7 +147,25 @@ def nova_mensagem():
 
 @app.route("/reset", methods=["POST"])
 def resetar():
-    reset_estado()
+    data = request.get_json(silent=True) or {}
+    tamanho_chave = data.get("tamanho_chave")
+
+    if tamanho_chave is not None:
+        try:
+            tamanho_chave = int(tamanho_chave)
+        except (TypeError, ValueError):
+            return jsonify({
+                "erro": "Tamanho de chave invalido. Use 1024, 2048 ou 4096 bits.",
+                "estado": estado_publico(),
+            }), 400
+
+        if tamanho_chave not in TAMANHOS_CHAVE_PERMITIDOS:
+            return jsonify({
+                "erro": "Tamanho de chave invalido. Use 1024, 2048 ou 4096 bits.",
+                "estado": estado_publico(),
+            }), 400
+
+    reset_estado(tamanho_chave)
     return jsonify({"estado": estado_publico()})
 
 

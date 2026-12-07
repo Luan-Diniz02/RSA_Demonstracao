@@ -35,10 +35,9 @@ A aplicação simula uma conversa segura entre **Fernanda** e **Frank**, exibind
 - ✅ Visualização passo a passo na linha do tempo: `Original → Cifrado → Descriptografado`
 - ✅ Botão para ativar/desativar **Assinatura Digital** em tempo real
 - ✅ Verificação de **integridade** com exibição dos hashes SHA-256 original e recebido
-- ✅ Botão **Nova conversa** que regenera os pares de chaves RSA-2048 e limpa o histórico
+- ✅ Botão **Nova conversa** e seletor de **tamanho de chave RSA** (`1024`, `2048` ou `4096` bits) com limite de bytes OAEP ajustado automaticamente (`86`, `214` ou `470` bytes)
 - ✅ Painel **Chaves Públicas RSA Ativas** exibindo tamanho em bits, expoente `e`, prefixo do módulo `n` e fingerprint SHA-256 (atualizado automaticamente ao iniciar nova conversa)
 - ✅ Simulação prática de **adulteração da mensagem** ou **do ciphertext** diretamente em cada card da linha do tempo (demonstrando falha na assinatura, hash divergente e rejeição do padding RSA-OAEP)
-- ✅ Validação do limite de tamanho de bloco do RSA-2048 OAEP (214 bytes)
 
 ### 🖥️ Interface CLI (`conversa_cli.py`)
 - ✅ Conversa interativa no terminal entre Fernanda e Frank
@@ -148,7 +147,7 @@ O servidor Flask ([conversa_rsa.py](conversa_rsa.py)) expõe as seguintes rotas:
 | :--- | :--- | :--- |
 | `GET` | `/` | Renderiza a interface web principal ([templates/index.html](templates/index.html)) |
 | `POST` | `/mensagem` | Envia uma mensagem (`{"remetente": "fernanda" \| "frank", "mensagem": "..."}`), cifra, decifra e (se ativo) assina e valida integridade |
-| `POST` | `/reset` | Regenera os pares de chaves RSA-2048 de Fernanda e Frank e reinicia o histórico |
+| `POST` | `/reset` | Regenera os pares de chaves RSA e reinicia o histórico (aceita opcionalmente `{"tamanho_chave": 1024 \| 2048 \| 4096}`) |
 | `POST` | `/toggle-assinatura` | Alterna o modo de assinatura digital (`ON` / `OFF`) |
 | `POST` | `/simular-adulteracao` | Simula adulteração de uma mensagem enviada (`{"indice": 0, "tipo": "mensagem" \| "ciphertext"}`) para demonstrar detecção de integridade, assinatura inválida e rejeição OAEP |
 | `GET` | `/estado` | Retorna o estado público atual da conversa (`mensagens`, `encerrada`, `modo_assinatura`) |
@@ -203,7 +202,7 @@ Onde $M$ é a mensagem, $C$ é o texto cifrado, $(e, n)$ é a chave pública e $
 - [x] Testes unitários automatizados
 - [x] Exibir metadados das chaves públicas na interface usando `/info-chaves`
 - [x] Permitir simulação prática de adulteração de ciphertext/mensagem na interface
-- [ ] Implementar tamanhos de chave configuráveis (1024, 2048, 4096 bits)
+- [x] Implementar tamanhos de chave configuráveis (1024, 2048, 4096 bits)
 - [ ] Adicionar benchmark de desempenho e modo de criptografia híbrida (RSA + AES)
 
 ---

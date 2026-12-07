@@ -12,6 +12,7 @@ if (estadoScript?.textContent) {
 const mensagensContainer = document.getElementById("mensagens");
 const alerta = document.getElementById("alerta");
 const resetButton = document.getElementById("btn-reset");
+const selectTamanhoChave = document.getElementById("select-tamanho-chave");
 const toggleAssinaturaButton = document.getElementById("btn-toggle-assinatura");
 const statusAssinatura = document.getElementById("status-assinatura");
 const infoChavesFernanda = document.getElementById("info-chaves-fernanda");
@@ -310,6 +311,9 @@ function atualizarEstado(estado) {
             ? "btn btn-outline-success" 
             : "btn btn-outline-secondary";
     }
+    if (selectTamanhoChave && estadoAtual.tamanho_chave) {
+        selectTamanhoChave.value = String(estadoAtual.tamanho_chave);
+    }
     renderizarMensagens();
     bloquearInterface(estadoAtual.encerrada);
 }
@@ -371,33 +375,44 @@ formularios.forEach((formulario) => {
     });
 });
 
-resetButton?.addEventListener("click", () => {
-    // Desabilitar botão e mostrar feedback
+function reiniciarConversa(tamanhoChave) {
+    const bits = Number(tamanhoChave || selectTamanhoChave?.value || 2048);
+
     resetButton.disabled = true;
-    resetButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Gerando chaves RSA...';
-    mostrarAlerta("info", "Gerando novas chaves RSA de 2048 bits. Isso pode levar alguns segundos...");
-    
-    fetch("/reset", { method: "POST" })
-        .then(async (resposta) => {
-            const dados = await resposta.json();
-            if (!resposta.ok) {
-                throw new Error("Nao foi possivel reiniciar a conversa.");
-            }
-            return dados;
-        })
+    if (selectTamanhoChave) {
+        selectTamanhoChave.disabled = true;
+    }
+    resetButton.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Gerando RSA-${bits}...`;
+    mostrarAlerta("info", `Gerando novas chaves RSA de ${bits} bits. Isso pode levar alguns segundos...`);
+
+    fetch("/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tamanho_chave: bits }),
+    })
+        .then((resposta) => lerJsonSeguro(resposta, "Nao foi possivel reiniciar a conversa."))
         .then((dados) => {
             atualizarEstado(dados.estado);
             carregarInfoChaves();
-            mostrarAlerta("success", "Nova conversa iniciada! Chaves RSA de 2048 bits foram regeneradas para ambos os usuários.");
+            const limite = dados.estado.limite_bytes;
+            mostrarAlerta(
+                "success",
+                `Nova conversa iniciada! Chaves RSA de ${dados.estado.tamanho_chave} bits regeneradas (limite OAEP: ${limite} bytes por mensagem).`
+            );
         })
         .catch((erro) => {
             mostrarAlerta("danger", erro.message);
+            if (selectTamanhoChave && estadoAtual.tamanho_chave) {
+                selectTamanhoChave.value = String(estadoAtual.tamanho_chave);
+            }
         })
         .finally(() => {
-            // Restaurar botão
             resetButton.disabled = false;
+            if (selectTamanhoChave) {
+                selectTamanhoChave.disabled = false;
+            }
             resetButton.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Nova conversa';
-            
+
             if (!estadoAtual.encerrada) {
                 formularios.forEach((formulario) => {
                     const textarea = formulario.querySelector("textarea");
@@ -407,6 +422,14 @@ resetButton?.addEventListener("click", () => {
                 });
             }
         });
+}
+
+resetButton?.addEventListener("click", () => {
+    reiniciarConversa(selectTamanhoChave?.value);
+});
+
+selectTamanhoChave?.addEventListener("change", () => {
+    reiniciarConversa(selectTamanhoChave.value);
 });
 
 toggleAssinaturaButton?.addEventListener("click", () => {

@@ -198,6 +198,38 @@ class TestConversaRsaApi(unittest.TestCase):
         self.assertEqual(resp.status_code, 400)
         self.assertIn("erro", resp.get_json())
 
+    def test_reset_com_tamanho_chave_1024_e_limite_dinamico(self):
+        resp = self.client.post("/reset", json={"tamanho_chave": 1024})
+        self.assertEqual(resp.status_code, 200)
+        estado = resp.get_json()["estado"]
+        self.assertEqual(estado["tamanho_chave"], 1024)
+        self.assertEqual(estado["limite_bytes"], 86)
+
+        info = self.client.get("/info-chaves").get_json()
+        self.assertEqual(info["fernanda"]["tamanho_bits"], 1024)
+        self.assertEqual(info["frank"]["tamanho_bits"], 1024)
+
+        resp_longa = self.client.post(
+            "/mensagem",
+            json={"remetente": "fernanda", "mensagem": "A" * 87},
+        )
+        self.assertEqual(resp_longa.status_code, 400)
+        self.assertIn("86 bytes", resp_longa.get_json()["erro"])
+
+        # Restaura para 2048 ao final
+        self.client.post("/reset", json={"tamanho_chave": 2048})
+
+    def test_reset_com_tamanho_chave_invalido_retorna_400(self):
+        resp = self.client.post("/reset", json={"tamanho_chave": 512})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("erro", resp.get_json())
+
+    def test_limites_oaep_por_tamanho_chave(self):
+        self.assertEqual(conversa_rsa.TAMANHOS_CHAVE_PERMITIDOS, {1024, 2048, 4096})
+        self.assertEqual(conversa_rsa.limite_bytes_oaep(1024), 86)
+        self.assertEqual(conversa_rsa.limite_bytes_oaep(2048), 214)
+        self.assertEqual(conversa_rsa.limite_bytes_oaep(4096), 470)
+
 
 if __name__ == "__main__":
     unittest.main()
