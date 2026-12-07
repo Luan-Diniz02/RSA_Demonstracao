@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-bs-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,106 +8,109 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
-<body class="bg-light">
-    <div class="container-fluid py-4">
+<body>
+    <div class="container-xxl py-4">
         <!-- Cabeçalho -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card shadow-sm border-primary">
-                    <div class="card-body">
-                        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-                            <div>
-                                <h1 class="h3 mb-2">
-                                    <i class="bi bi-shield-lock-fill text-primary"></i>
-                                    Sistema Didático - Criptografia Assimétrica RSA
-                                </h1>
-                                <p class="text-muted mb-0">Ferramenta educacional para entender criptografia RSA e assinatura digital</p>
-                            </div>
-                            <div class="d-flex gap-2 flex-wrap align-items-center">
-                                <div class="input-group input-group-sm w-auto">
-                                    <label class="input-group-text" for="select-tamanho-chave">
-                                        <i class="bi bi-key"></i>&nbsp;Chave
-                                    </label>
-                                    <select id="select-tamanho-chave" class="form-select" aria-label="Tamanho da chave RSA">
-                                        <option value="1024">1024 bits (Didático)</option>
-                                        <option value="2048" selected>2048 bits (Padrão)</option>
-                                        <option value="4096">4096 bits (Alta Segurança)</option>
-                                    </select>
-                                </div>
-                                <button id="btn-toggle-hibrido" class="btn btn-outline-dark">
-                                    <i class="bi bi-layers-fill"></i> Modo: <span id="status-hibrido">RSA Puro</span>
-                                </button>
-                                <button id="btn-toggle-assinatura" class="btn btn-outline-success">
-                                    <i class="bi bi-pen-fill"></i> Assinatura Digital: <span id="status-assinatura">ON</span>
-                                </button>
-                                <button id="btn-reset" class="btn btn-outline-primary">
-                                    <i class="bi bi-arrow-clockwise"></i> Nova conversa
-                                </button>
-                            </div>
+        <div class="card shadow-sm border-primary mb-3">
+            <div class="card-body py-3">
+                <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
+                    <div>
+                        <h1 class="h5 fw-bold mb-1">
+                            <i class="bi bi-shield-lock-fill text-primary"></i>
+                            Sistema Didático — Criptografia RSA
+                        </h1>
+                        <p class="text-body-secondary small mb-0">
+                            RSA-OAEP, Modo Híbrido (AES-256-GCM), Assinatura Digital e Integridade SHA-256
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap align-items-center">
+                        <div class="input-group input-group-sm w-auto">
+                            <label class="input-group-text" for="select-tamanho-chave">
+                                <i class="bi bi-key"></i>&nbsp;Chave
+                            </label>
+                            <select id="select-tamanho-chave" class="form-select" aria-label="Tamanho da chave RSA">
+                                <option value="1024">1024 bits</option>
+                                <option value="2048" selected>2048 bits</option>
+                                <option value="4096">4096 bits</option>
+                            </select>
                         </div>
+                        <button id="btn-toggle-hibrido" class="btn btn-sm btn-outline-info">
+                            <i class="bi bi-layers-fill"></i> Modo: <span id="status-hibrido">RSA Puro</span>
+                        </button>
+                        <button id="btn-toggle-assinatura" class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-pen-fill"></i> Assinatura: <span id="status-assinatura">ON</span>
+                        </button>
+                        <button id="btn-reset" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-arrow-clockwise"></i> Nova conversa
+                        </button>
+                        <button id="btn-toggle-tema" class="btn btn-sm btn-outline-secondary" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
+                            <i id="icone-tema" class="bi bi-sun-fill"></i>
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Painel Explicativo -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card shadow-sm bg-info bg-opacity-10 border-info">
-                    <div class="card-header bg-info text-white">
-                        <i class="bi bi-info-circle-fill"></i> Como Funciona
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-4 mb-3 mb-md-0">
-                                <h6 class="fw-bold"><i class="bi bi-lock-fill text-primary"></i> Criptografia RSA</h6>
-                                <p class="small mb-0">Cada usuário possui um par de chaves (pública e privada). A mensagem é criptografada com a chave pública do destinatário e só pode ser descriptografada com sua chave privada.</p>
+        <!-- Painéis Educacionais e Ferramentas (Recolhidos por padrão para priorizar o chat) -->
+        <div class="accordion shadow-sm mb-4" id="accordion-ferramentas">
+            <!-- Como Funciona -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-como-funciona" aria-expanded="false" aria-controls="collapse-como-funciona">
+                        <i class="bi bi-info-circle-fill text-info me-2"></i>
+                        <strong>Como Funciona</strong>
+                        <span class="text-body-secondary small ms-2 d-none d-sm-inline">— Criptografia RSA, Assinatura Digital e Integridade</span>
+                    </button>
+                </h2>
+                <div id="collapse-como-funciona" class="accordion-collapse collapse" data-bs-parent="#accordion-ferramentas">
+                    <div class="accordion-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <h6 class="fw-bold"><i class="bi bi-lock-fill text-primary"></i> Criptografia RSA / Híbrida</h6>
+                                <p class="small text-body-secondary mb-0">Cada usuário possui um par de chaves (pública e privada). No modo RSA puro, a mensagem é cifrada diretamente com a chave pública do destinatário; no modo híbrido, uma chave de sessão AES-256-GCM cifra a mensagem e o RSA protege essa chave.</p>
                             </div>
-                            <div class="col-md-4 mb-3 mb-md-0">
+                            <div class="col-md-4">
                                 <h6 class="fw-bold"><i class="bi bi-pen-fill text-success"></i> Assinatura Digital</h6>
-                                <p class="small mb-0">O remetente assina a mensagem com sua chave privada. O destinatário verifica com a chave pública do remetente, garantindo <strong>autenticidade</strong> e <strong>não-repúdio</strong>.</p>
+                                <p class="small text-body-secondary mb-0">O remetente assina o hash da mensagem com sua chave privada. O destinatário verifica com a chave pública do remetente, garantindo <strong>autenticidade</strong> e <strong>não-repúdio</strong>.</p>
                             </div>
                             <div class="col-md-4">
                                 <h6 class="fw-bold"><i class="bi bi-check-circle-fill text-warning"></i> Integridade</h6>
-                                <p class="small mb-0">O hash SHA-256 da mensagem é calculado antes e depois. Se os hashes coincidirem, a mensagem não foi alterada, garantindo <strong>integridade</strong>.</p>
+                                <p class="small text-body-secondary mb-0">O hash SHA-256 é calculado antes e depois da transmissão. Hashes idênticos comprovam que a mensagem não foi adulterada em trânsito.</p>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Painel de Metadados das Chaves Públicas -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card shadow-sm border-secondary">
-                    <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
-                        <span><i class="bi bi-key-fill"></i> Chaves Públicas RSA Ativas (Metadados)</span>
-                        <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-chaves" aria-expanded="true" aria-controls="collapse-chaves">
-                            <i class="bi bi-chevron-down"></i> Mostrar / Ocultar
-                        </button>
-                    </div>
-                    <div id="collapse-chaves" class="collapse show">
-                        <div class="card-body">
-                            <div class="row g-3">
-                                <div class="col-12 col-lg-6">
-                                    <div class="p-3 border border-primary rounded bg-primary bg-opacity-10 h-100">
-                                        <h6 class="fw-bold text-primary mb-2">
-                                            <i class="bi bi-person-circle"></i> Chave Pública de Fernanda
-                                        </h6>
-                                        <div id="info-chaves-fernanda" class="small text-muted">
-                                            Carregando metadados...
-                                        </div>
+            <!-- Chaves Públicas RSA Ativas -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-chaves" aria-expanded="false" aria-controls="collapse-chaves">
+                        <i class="bi bi-key-fill text-primary me-2"></i>
+                        <strong>Chaves Públicas RSA Ativas</strong>
+                        <span class="text-body-secondary small ms-2 d-none d-sm-inline">— Módulo (n), expoente (e) e fingerprint SHA-256</span>
+                    </button>
+                </h2>
+                <div id="collapse-chaves" class="accordion-collapse collapse" data-bs-parent="#accordion-ferramentas">
+                    <div class="accordion-body">
+                        <div class="row g-3">
+                            <div class="col-12 col-lg-6">
+                                <div class="p-3 border border-primary rounded bg-primary bg-opacity-10 h-100">
+                                    <h6 class="fw-bold text-primary mb-2">
+                                        <i class="bi bi-person-circle"></i> Chave Pública de Fernanda
+                                    </h6>
+                                    <div id="info-chaves-fernanda" class="small text-body-secondary">
+                                        Carregando metadados...
                                     </div>
                                 </div>
-                                <div class="col-12 col-lg-6">
-                                    <div class="p-3 border border-success rounded bg-success bg-opacity-10 h-100">
-                                        <h6 class="fw-bold text-success mb-2">
-                                            <i class="bi bi-person-circle"></i> Chave Pública de Frank
-                                        </h6>
-                                        <div id="info-chaves-frank" class="small text-muted">
-                                            Carregando metadados...
-                                        </div>
+                            </div>
+                            <div class="col-12 col-lg-6">
+                                <div class="p-3 border border-success rounded bg-success bg-opacity-10 h-100">
+                                    <h6 class="fw-bold text-success mb-2">
+                                        <i class="bi bi-person-circle"></i> Chave Pública de Frank
+                                    </h6>
+                                    <div id="info-chaves-frank" class="small text-body-secondary">
+                                        Carregando metadados...
                                     </div>
                                 </div>
                             </div>
@@ -115,60 +118,59 @@
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Painel de Benchmark de Desempenho -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card shadow-sm border-dark">
-                    <div class="card-header bg-dark text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <span><i class="bi bi-speedometer2"></i> Benchmark de Desempenho (RSA Puro vs Híbrido RSA + AES-256-GCM)</span>
-                        <div class="d-flex align-items-center gap-3">
+            <!-- Benchmark de Desempenho -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-benchmark" aria-expanded="false" aria-controls="collapse-benchmark">
+                        <i class="bi bi-speedometer2 text-warning me-2"></i>
+                        <strong>Benchmark de Desempenho</strong>
+                        <span class="text-body-secondary small ms-2 d-none d-sm-inline">— Comparativo RSA Puro vs Híbrido (RSA + AES-256-GCM)</span>
+                    </button>
+                </h2>
+                <div id="collapse-benchmark" class="accordion-collapse collapse" data-bs-parent="#accordion-ferramentas">
+                    <div class="accordion-body">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <div class="form-check form-switch mb-0">
                                 <input class="form-check-input" type="checkbox" id="check-incluir-4096">
-                                <label class="form-check-label small" for="check-incluir-4096">Incluir 4096 bits</label>
+                                <label class="form-check-label small" for="check-incluir-4096">Incluir 4096 bits (mais lento)</label>
                             </div>
                             <button id="btn-benchmark" type="button" class="btn btn-sm btn-warning">
                                 <i class="bi bi-play-fill"></i> Executar Benchmark
                             </button>
                         </div>
-                    </div>
-                    <div class="card-body">
-                        <div id="benchmark-resultado" class="small text-muted">
-                            Clique em <strong>Executar Benchmark</strong> para comparar os tempos (em ms) de geração de chaves, cifragem/decifragem RSA puro vs híbrido (RSA + AES-256-GCM) e assinatura digital.
+                        <div id="benchmark-resultado" class="small text-body-secondary">
+                            Clique em <strong>Executar Benchmark</strong> para comparar os tempos (em ms) de geração de chaves, cifragem/decifragem RSA puro vs híbrido e assinatura digital.
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Alertas -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div id="alerta" class="alert d-none" role="alert"></div>
-            </div>
-        </div>
-
-        <!-- Área de Chat dos Usuários -->
-        <div class="row g-4 mb-4">
+        <!-- Área de Chat dos Usuários (Foco Principal) -->
+        <div class="row g-3 mb-4">
             <div class="col-12 col-lg-6">
                 <div class="card h-100 shadow-sm border-primary">
-                    <div class="card-header bg-primary text-white">
-                        <i class="bi bi-person-circle"></i> Fernanda
-                        <small class="float-end">
-                            <i class="bi bi-key-fill"></i> Possui chave pública e privada
-                        </small>
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-person-circle"></i> <strong>Fernanda</strong></span>
+                        <small><i class="bi bi-key-fill"></i> Par de chaves ativo</small>
                     </div>
                     <div class="card-body">
-                        <form id="form-fernanda" data-remetente="fernanda" class="d-flex flex-column gap-3">
+                        <form id="form-fernanda" data-remetente="fernanda" class="d-flex flex-column gap-2">
                             <div>
-                                <label for="msg-fernanda" class="form-label">Mensagem para Frank</label>
-                                <textarea id="msg-fernanda" class="form-control" rows="3" placeholder="Digite sua mensagem aqui..." required></textarea>
-                                <small class="text-muted">
-                                    <i class="bi bi-info-circle"></i> A mensagem será criptografada com a chave pública de Frank
-                                </small>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="msg-fernanda" class="form-label mb-0 small fw-semibold">Mensagem para Frank</label>
+                                    <span class="contador-bytes small text-body-secondary" data-contador="fernanda">0 / 214 bytes</span>
+                                </div>
+                                <textarea id="msg-fernanda" class="form-control" rows="3" placeholder="Digite sua mensagem aqui... (Ctrl+Enter para enviar)" required></textarea>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <small class="text-body-secondary info-modo-campo" data-destino="Frank">
+                                        <i class="bi bi-info-circle"></i> Criptografada com a chave pública de Frank
+                                    </small>
+                                    <small class="text-body-secondary d-none d-sm-inline"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></small>
+                                </div>
                             </div>
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary mt-1">
                                 <i class="bi bi-send-fill"></i> Enviar e Criptografar
                             </button>
                         </form>
@@ -177,22 +179,26 @@
             </div>
             <div class="col-12 col-lg-6">
                 <div class="card h-100 shadow-sm border-success">
-                    <div class="card-header bg-success text-white">
-                        <i class="bi bi-person-circle"></i> Frank
-                        <small class="float-end">
-                            <i class="bi bi-key-fill"></i> Possui chave pública e privada
-                        </small>
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-person-circle"></i> <strong>Frank</strong></span>
+                        <small><i class="bi bi-key-fill"></i> Par de chaves ativo</small>
                     </div>
                     <div class="card-body">
-                        <form id="form-frank" data-remetente="frank" class="d-flex flex-column gap-3">
+                        <form id="form-frank" data-remetente="frank" class="d-flex flex-column gap-2">
                             <div>
-                                <label for="msg-frank" class="form-label">Mensagem para Fernanda</label>
-                                <textarea id="msg-frank" class="form-control" rows="3" placeholder="Digite sua mensagem aqui..." required></textarea>
-                                <small class="text-muted">
-                                    <i class="bi bi-info-circle"></i> A mensagem será criptografada com a chave pública de Fernanda
-                                </small>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="msg-frank" class="form-label mb-0 small fw-semibold">Mensagem para Fernanda</label>
+                                    <span class="contador-bytes small text-body-secondary" data-contador="frank">0 / 214 bytes</span>
+                                </div>
+                                <textarea id="msg-frank" class="form-control" rows="3" placeholder="Digite sua mensagem aqui... (Ctrl+Enter para enviar)" required></textarea>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <small class="text-body-secondary info-modo-campo" data-destino="Fernanda">
+                                        <i class="bi bi-info-circle"></i> Criptografada com a chave pública de Fernanda
+                                    </small>
+                                    <small class="text-body-secondary d-none d-sm-inline"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></small>
+                                </div>
                             </div>
-                            <button type="submit" class="btn btn-success">
+                            <button type="submit" class="btn btn-success mt-1">
                                 <i class="bi bi-send-fill"></i> Enviar e Criptografar
                             </button>
                         </form>
@@ -202,20 +208,19 @@
         </div>
 
         <!-- Linha do Tempo das Mensagens -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-dark text-white">
-                        <i class="bi bi-clock-history"></i> Linha do Tempo da Comunicação
-                        <small class="float-end">Visualização educacional do processo completo</small>
-                    </div>
-                    <div class="card-body">
-                        <div id="mensagens" class="d-flex flex-column gap-3"></div>
-                    </div>
-                </div>
+        <div class="card shadow-sm">
+            <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history"></i> <strong>Linha do Tempo da Comunicação</strong></span>
+                <small class="text-body-secondary">Mais recentes no topo</small>
+            </div>
+            <div class="card-body">
+                <div id="mensagens" class="d-flex flex-column gap-3"></div>
             </div>
         </div>
     </div>
+
+    <!-- Container de Toasts Flutuantes -->
+    <div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;"></div>
 
     <script id="estado-inicial" type="application/json">{{ estado | tojson }}</script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>

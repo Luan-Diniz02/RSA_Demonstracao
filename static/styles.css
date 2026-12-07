@@ -1,31 +1,53 @@
-/* Estilo para código */
+/* Tema base adaptável (Escuro padrão + Claro) */
+body {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+}
+
+/* Blocos de código, ciphertext, hashes e módulos */
+.registro {
+    background-color: var(--bs-body-bg);
+    animation: slideIn 0.25s ease-out;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
 .registro code {
     display: block;
     overflow-wrap: anywhere;
-    padding: 0.25rem 0.5rem;
-    background-color: #f8f9fa;
+    padding: 0.3rem 0.5rem;
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-code-color);
     border-radius: 0.25rem;
 }
 
-.texto-cifrado {
+.registro code.d-inline {
+    display: inline;
+    padding: 0.1rem 0.35rem;
+}
+
+.texto-cifrado,
+.registro code.texto-cifrado {
     font-size: 0.75rem;
     word-break: break-all;
-    max-height: 100px;
+    max-height: 110px;
     overflow-y: auto;
     display: block;
     padding: 0.5rem;
-    background-color: #f8f9fa;
-    border: 1px solid #dee2e6;
+    background-color: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
+    color: var(--bs-emphasis-color);
     border-radius: 0.25rem;
 }
 
-.hash-display {
-    font-size: 0.7rem;
+.hash-display,
+.registro code.hash-display {
+    font-size: 0.72rem;
     word-break: break-all;
     display: block;
-    padding: 0.25rem;
-    background-color: #fff3cd;
-    border: 1px solid #ffc107;
+    padding: 0.35rem 0.5rem;
+    background-color: rgba(var(--bs-warning-rgb), 0.14);
+    border: 1px solid rgba(var(--bs-warning-rgb), 0.45);
+    color: var(--bs-emphasis-color);
     border-radius: 0.25rem;
 }
 
@@ -33,21 +55,16 @@
     font-size: 0.75rem;
     word-break: break-all;
     padding: 0.35rem 0.5rem;
-    background-color: #ffffff;
-    border: 1px solid #dee2e6;
+    background-color: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
     border-radius: 0.25rem;
 }
 
 /* Animação para novos registros */
-.registro {
-    animation: slideIn 0.3s ease-out;
-    transition: all 0.3s ease;
-}
-
 @keyframes slideIn {
     from {
         opacity: 0;
-        transform: translateY(-10px);
+        transform: translateY(-8px);
     }
     to {
         opacity: 1;
@@ -56,7 +73,7 @@
 }
 
 .registro:hover {
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.28) !important;
 }
 
 /* Cards dentro do registro */
@@ -68,38 +85,69 @@
     transform: translateY(-2px);
 }
 
-/* Textarea */
+/* Textarea e atalho de teclado */
 textarea {
     resize: vertical;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* Badges */
-.badge {
-    font-weight: 500;
-    padding: 0.5em 0.75em;
+kbd {
+    font-size: 0.7rem;
+    padding: 0.12rem 0.35rem;
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color);
 }
 
-/* Botões */
+/* Badges e botões */
+.badge {
+    font-weight: 500;
+    padding: 0.45em 0.7em;
+}
+
+.btn-copiar {
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    line-height: 1.3;
+    color: var(--bs-emphasis-color);
+    border-color: var(--bs-border-color);
+    background-color: var(--bs-tertiary-bg);
+}
+
+.btn-copiar:hover:not(:disabled) {
+    color: var(--bs-body-bg);
+    background-color: var(--bs-emphasis-color);
+    border-color: var(--bs-emphasis-color);
+}
+
+.btn-adulterar-mensagem {
+    color: var(--bs-warning-text-emphasis);
+    border-color: var(--bs-warning-border-subtle);
+    background-color: rgba(var(--bs-warning-rgb), 0.14);
+}
+
+.btn-adulterar-mensagem:hover:not(:disabled) {
+    color: #000;
+    background-color: var(--bs-warning);
+    border-color: var(--bs-warning);
+}
+
 button {
     transition: all 0.2s ease;
 }
 
-button:hover {
+button:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
 }
 
-/* Detalhes */
 details summary {
     transition: color 0.2s ease;
 }
 
 details summary:hover {
-    color: #0d6efd;
+    color: var(--bs-primary);
 }
 
-/* Ícones */
 .bi {
     vertical-align: -0.125em;
 }
@@ -109,9 +157,9 @@ details summary:hover {
     .registro {
         padding: 1rem;
     }
-    
+
     .texto-cifrado, .hash-display {
-        font-size: 0.65rem;
+        font-size: 0.68rem;
     }
 }
 
@@ -121,15 +169,11 @@ details summary:hover {
 }
 
 .texto-cifrado::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--bs-secondary-bg);
     border-radius: 3px;
 }
 
 .texto-cifrado::-webkit-scrollbar-thumb {
-    background: #888;
+    background: var(--bs-secondary-color);
     border-radius: 3px;
-}
-
-.texto-cifrado::-webkit-scrollbar-thumb:hover {
-    background: #555;
 }
