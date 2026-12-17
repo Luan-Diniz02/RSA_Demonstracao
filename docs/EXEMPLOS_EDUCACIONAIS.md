@@ -1,4 +1,4 @@
-# 🎓 Exemplos Educacionais - Roteiros de Demonstração
+# Exemplos Educacionais — Roteiros de Demonstração
 
 ## Roteiro 1: Conceitos Básicos de Criptografia Assimétrica
 
@@ -7,279 +7,187 @@ Demonstrar como funciona a criptografia RSA com chaves públicas e privadas.
 
 ### Passos
 
-1. **Explique o conceito**:
-   - "Cada usuário possui 2 chaves: uma pública (pode compartilhar) e uma privada (secreta)"
-   - "Para enviar mensagem segura para Frank, Fernanda usa a chave PÚBLICA de Frank"
-   - "Só Frank pode ler, usando sua chave PRIVADA"
+1. **Explique o conceito:**
+   - "Cada usuário possui duas chaves: uma pública (pode ser compartilhada) e uma privada (secreta)."
+   - "Para enviar uma mensagem segura para Frank, Fernanda usa a chave **pública** de Frank."
+   - "Somente Frank consegue ler, usando sua chave **privada**."
 
-2. **Demonstração prática**:
-   - Fernanda envia: "Esta mensagem é confidencial"
-   - Mostre o texto cifrado (incompreensível)
-   - Mostre que Frank consegue ler (descriptografado)
+2. **Demonstração prática:**
+   - Fernanda envia: `"Esta mensagem é confidencial"`
+   - Mostre o texto cifrado (incompreensível em hexadecimal)
+   - Mostre que Frank consegue ler (mensagem descriptografada)
 
-3. **Perguntas para reflexão**:
+3. **Perguntas para reflexão:**
    - "E se alguém interceptar a mensagem cifrada?"
-   - "Por que só Frank consegue ler?"
-   - "Qual a vantagem sobre criptografia simétrica?"
+   - "Por que apenas Frank consegue ler?"
+   - "Qual é a vantagem em relação à criptografia simétrica?"
 
 ---
 
 ## Roteiro 2: Autenticidade e Assinatura Digital
 
 ### Objetivo
-Demonstrar como a assinatura digital prova a identidade do remetente.
+Demonstrar como a assinatura digital comprova a identidade do remetente.
 
 ### Passos
 
-1. **Configure o cenário**:
-   - Ative "Assinatura Digital: ON"
-   - Explique: "Agora vamos adicionar uma assinatura"
+1. **Configure o cenário:**
+   - Certifique-se de que `"Assinatura: ON"` está ativado.
+   - Explique: "Agora vamos adicionar uma assinatura digital à mensagem."
 
-2. **Explique o conceito**:
-   - "Fernanda assina com sua chave PRIVADA"
-   - "Frank verifica com a chave PÚBLICA de Fernanda"
-   - "Se a assinatura for válida, Frank tem certeza que foi Fernanda quem enviou"
+2. **Explique o conceito:**
+   - "Fernanda assina com sua chave **privada**."
+   - "Frank verifica com a chave **pública** de Fernanda."
+   - "Se a assinatura for válida, Frank tem certeza de que foi Fernanda quem enviou."
 
-3. **Demonstração**:
-   - Fernanda envia: "Confirmo a compra de R$ 1.000"
-   - Mostre o painel "Assinatura Digital"
-   - Destaque: Status "Válida" com ícone verde
-   - Explique: "Fernanda NÃO pode negar que enviou (não-repúdio)"
+3. **Demonstração:**
+   - Fernanda envia: `"Confirmo a compra de R$ 1.000"`
+   - Mostre o painel **Assinatura Digital** com status **Válida**
+   - Explique: "Fernanda não pode negar que enviou a mensagem (**não-repúdio**)."
 
-4. **Discussão**:
-   - "Por que isso é importante em transações financeiras?"
-   - "Como isso resolve problemas de autenticidade?"
+4. **Discussão:**
+   - "Por que isso é essencial em transações financeiras?"
+   - "Como a assinatura resolve o problema da autenticidade?"
 
 ---
 
 ## Roteiro 3: Integridade da Mensagem
 
 ### Objetivo
-Demonstrar como o hash garante que a mensagem não foi alterada.
+Demonstrar como a função hash garante que a mensagem não foi alterada.
 
 ### Passos
 
-1. **Explique o conceito**:
-   - "Hash é uma 'impressão digital' da mensagem"
-   - "Qualquer alteração mínima muda completamente o hash"
-   - "SHA-256 gera um hash de 64 caracteres hexadecimais"
+1. **Explique o conceito:**
+   - "Hash é uma 'impressão digital' da mensagem."
+   - "Qualquer alteração mínima muda completamente o hash (efeito avalanche)."
+   - "SHA-256 gera sempre um hash de 64 caracteres hexadecimais (256 bits)."
 
-2. **Demonstração**:
-   - Frank envia: "Transfira R$ 100 para conta 12345"
-   - Mostre o painel "Verificação de Integridade"
-   - Destaque os dois hashes idênticos
-   - Explique: "Se alguém mudasse para R$ 1000, os hashes seriam diferentes"
-
-3. **Exemplo hipotético**:
-   - "Imagine se a mensagem fosse alterada durante a transmissão"
-   - "O hash recebido seria diferente do original"
-   - "Sistema detectaria a adulteração"
+2. **Demonstração:**
+   - Frank envia: `"Transfira R$ 100 para conta 12345"`
+   - Mostre o painel **Verificação de Integridade** destacando os dois hashes idênticos
+   - Clique em **"Simular adulteração da mensagem"** para demonstrar na prática a divergência imediata entre os hashes e a invalidação da assinatura
 
 ---
 
 ## Roteiro 4: Os 4 Pilares da Segurança
 
 ### Objetivo
-Demonstrar como o sistema garante os 4 pilares: Confidencialidade, Autenticidade, Integridade e Não-repúdio.
+Demonstrar como o sistema garante Confidencialidade, Autenticidade, Integridade e Não-repúdio.
 
 ### Passos
 
-1. **Confidencialidade** (Criptografia RSA):
-   ```
-   Fernanda envia: "Senha do sistema: Admin123"
-   Mostre: Texto cifrado ilegível
-   Destaque: Apenas Frank pode descriptografar
-   ```
-
-2. **Autenticidade** (Assinatura Digital):
-   ```
-   Mostre: Status "Válida" no painel de assinatura
-   Explique: "Temos certeza que foi Fernanda quem enviou"
-   ```
-
-3. **Integridade** (Hash SHA-256):
-   ```
-   Mostre: Hashes idênticos
-   Explique: "Mensagem não foi alterada"
-   ```
-
-4. **Não-repúdio** (Assinatura com chave privada):
-   ```
-   Explique: "Fernanda não pode negar que enviou"
-   Motivo: "Só ela tem a chave privada para assinar"
-   ```
+1. **Confidencialidade (Criptografia RSA / Híbrida):**
+   - Fernanda envia: `"Senha do sistema: Admin123"`
+   - Mostre o texto cifrado ilegível e destaque que apenas a chave privada de Frank pode decifrá-lo.
+2. **Autenticidade (Assinatura Digital):**
+   - Mostre o status **Válida** no painel de assinatura, confirmando a autoria de Fernanda.
+3. **Integridade (Hash SHA-256):**
+   - Mostre os hashes idênticos, comprovando que a mensagem não foi modificada.
+4. **Não-repúdio (Assinatura com chave privada):**
+   - Explique que apenas Fernanda possui sua chave privada para gerar aquela assinatura válida.
 
 ---
 
 ## Roteiro 5: Comparação Com e Sem Assinatura
 
 ### Objetivo
-Mostrar a diferença e o valor agregado da assinatura digital.
+Evidenciar a diferença prática e o valor agregado da assinatura digital.
 
 ### Passos
 
-1. **Sem assinatura**:
-   - Desative: Clique em "Assinatura Digital: ON" → OFF
-   - Envie mensagem: "Teste sem assinatura"
-   - Observe: Apenas 3 painéis (Original, Cifrado, Descriptografado)
-   - Problema: "Como Frank sabe que foi realmente Fernanda?"
+1. **Sem assinatura:**
+   - Clique em `"Assinatura: ON"` para alternar para `"OFF"`.
+   - Envie: `"Teste sem assinatura"`.
+   - Observe que aparecem apenas os 3 painéis (Original, Cifrado, Descriptografado).
+   - Questione: *"Como Frank sabe se a mensagem realmente veio de Fernanda?"*
 
-2. **Com assinatura**:
-   - Ative novamente: ON
-   - Envie mensagem: "Teste com assinatura"
-   - Observe: 5 painéis (+ Assinatura + Integridade)
-   - Solução: "Agora temos garantia de autenticidade!"
+2. **Com assinatura:**
+   - Reative `"Assinatura: ON"`.
+   - Envie: `"Teste com assinatura"`.
+   - Observe os 2 painéis adicionais (Assinatura Digital + Verificação de Integridade).
 
-3. **Conclusão**:
-   - Assinatura digital adiciona duas camadas cruciais
-   - Essencial para transações importantes
-   - Padrão em certificados digitais, documentos legais, etc.
+3. **Conclusão:**
+   - A criptografia isolada garante confidencialidade, mas não comprova autoria.
+   - A assinatura digital adiciona autenticidade, integridade e não-repúdio.
 
 ---
 
-## Roteiro 6: Simulação de Ataque (Teórico)
+## Roteiro 6: Simulação de Ataques
 
 ### Objetivo
-Demonstrar como o sistema detectaria adulterações (discussão teórica).
+Demonstrar como o sistema reage a interceptação, modificação e falsificação.
 
 ### Cenário 1: Interceptação da Mensagem
+- **Situação:** Fernanda envia `"Transfira R$ 100"`; um atacante intercepta o texto cifrado e tenta ler.
+- **Resultado:** sem a chave privada de Frank, o atacante não consegue descriptografar. **Confidencialidade mantida.**
 
-**Situação**:
-```
-Fernanda envia: "Transfira R$ 100"
-Atacante intercepta o texto cifrado
-Atacante tenta ler
-```
-
-**Resultado**:
-- ❌ Não consegue descriptografar (não tem chave privada de Frank)
-- ✅ Confidencialidade mantida
-
-### Cenário 2: Modificação da Mensagem
-
-**Situação**:
-```
-Atacante tenta modificar mensagem cifrada
-Tenta mudar "R$ 100" para "R$ 1000"
-```
-
-**Resultado**:
-- ❌ Hash será diferente após descriptografia
-- ❌ Integridade verificada: COMPROMETIDA
-- ✅ Sistema detecta adulteração
+### Cenário 2: Modificação da Mensagem ou do Ciphertext (Prático na Interface)
+- **Situação:** o atacante altera a mensagem em trânsito ou corrompe um byte do ciphertext.
+- **Resultado:**
+  - Ao alterar a mensagem: hash recebido diverge do original (**Integridade: Comprometida**) e a assinatura falha (**Assinatura: Inválida**).
+  - Ao alterar o ciphertext: a descriptografia falha imediatamente pela verificação do padding **RSA-OAEP** (ou da tag **AES-256-GCM** no modo híbrido).
 
 ### Cenário 3: Falsificação de Identidade
-
-**Situação**:
-```
-Atacante tenta enviar mensagem fingindo ser Fernanda
-Não tem a chave privada de Fernanda
-```
-
-**Resultado**:
-- ❌ Não consegue criar assinatura válida
-- ❌ Verificação de assinatura: INVÁLIDA
-- ✅ Sistema detecta falsificação
+- **Situação:** um atacante tenta enviar uma mensagem fingindo ser Fernanda sem possuir a chave privada dela.
+- **Resultado:** não consegue gerar uma assinatura válida verificável pela chave pública de Fernanda. **Falsificação detectada.**
 
 ---
 
-## Roteiro 7: Casos de Uso Real
+## Roteiro 7: Casos de Uso Reais
 
-### Para tornar mais concreto para os alunos:
-
-### Caso 1: E-mail Seguro (S/MIME)
-```
-Aplicação: Profissional envia e-mail confidencial
-Como funciona: Igual ao nosso sistema!
-- Mensagem criptografada com chave pública do destinatário
-- Assinada com chave privada do remetente
-- Hash garante integridade
-```
-
-### Caso 2: Certificado Digital (e-CPF)
-```
-Aplicação: Assinar documentos digitalmente
-Como funciona:
-- Seu e-CPF contém sua chave privada (em cartão/token)
-- Certificadora fornece sua chave pública
-- Ao assinar documento, usa mesma lógica do nosso sistema
-```
-
-### Caso 3: HTTPS/SSL
-```
-Aplicação: Navegação segura na web
-Como funciona:
-- Servidor tem certificado digital (chave pública)
-- Browser verifica certificado
-- Comunicação criptografada
-- Similar ao que demonstramos!
-```
-
-### Caso 4: Bitcoin e Blockchain
-```
-Aplicação: Transações de criptomoedas
-Como funciona:
-- Cada carteira tem par de chaves
-- Transação assinada com chave privada
-- Rede verifica com chave pública
-- Não-repúdio garante validade da transação
-```
+- **E-mail Seguro (S/MIME e PGP):** mensagem cifrada com a chave pública do destinatário (ou via envelope híbrido) e assinada com a chave privada do remetente.
+- **Certificado Digital (e-CPF / ICP-Brasil):** a chave privada no token/cartão assina documentos; qualquer parte verifica a validade usando a chave pública certificada.
+- **HTTPS / TLS:** autenticação do servidor por certificado digital e troca segura de chaves para estabelecer uma sessão simétrica (AES-GCM), análogo ao modo híbrido do sistema.
+- **Bitcoin e Blockchain:** cada carteira possui um par de chaves; transações são assinadas com a chave privada e validadas pela rede com a chave pública.
 
 ---
 
 ## Atividades Práticas para Alunos
 
-### Atividade 1: Experimente e Observe
-1. Envie 3 mensagens diferentes
-2. Compare os tamanhos dos textos cifrados
-3. Pergunta: "Por que todos têm o mesmo tamanho?"
+### Atividade 1: Tamanho dos Blocos e Modo Híbrido
+1. No modo RSA-2048 puro, envie 3 mensagens de tamanhos diferentes e compare o tamanho dos ciphertexts gerados.
+2. Pergunta: *"Por que todos têm exatamente 512 caracteres hexadecimais (256 bytes)?"*
+3. Tente enviar uma mensagem acima de 214 bytes, observe o erro e repita o teste com o **Modo Híbrido (RSA + AES)** ativado.
 
 ### Atividade 2: Fluxo de Comunicação
-1. Desenhe um diagrama do fluxo
-2. Identifique onde cada chave é usada
-3. Marque onde ocorre cada verificação de segurança
+1. Desenhe um diagrama do fluxo completo entre remetente e destinatário.
+2. Identifique em cada etapa qual chave (pública ou privada, de quem) é utilizada.
+3. Indique onde ocorre cada verificação de segurança.
 
-### Atividade 3: Análise de Segurança
-1. Liste as 4 garantias do sistema
-2. Para cada uma, explique como é implementada
-3. Dê um exemplo real de aplicação
+### Atividade 3: Desempenho por Tamanho de Chave
+1. Abra o painel **Benchmark de Desempenho** e compare `RSA-1024`, `RSA-2048` e `RSA-4096`.
+2. Analise o impacto do aumento de bits no tempo de geração de chaves e de decifragem.
 
-### Atividade 4: Comparação
-1. Use o sistema SEM assinatura
-2. Use o sistema COM assinatura
-3. Liste 3 diferenças práticas
+### Atividade 4: Comparação Com e Sem Assinatura
+1. Use o sistema sem assinatura e depois com assinatura ativada.
+2. Simule uma adulteração em ambos os cenários e liste 3 diferenças práticas observadas.
 
 ---
 
 ## Perguntas Frequentes para Discussão
 
-### Q1: "Por que não usar a mesma chave para criptografar e descriptografar?"
-**R**: Isso seria criptografia simétrica. O problema é: como compartilhar a chave de forma segura? Com assimétrica, só a chave PÚBLICA precisa ser compartilhada.
+- **Por que não usar a mesma chave para criptografar e descriptografar?**  
+  Isso seria criptografia simétrica, que exige um canal seguro prévio para compartilhar a chave secreta. Na criptografia assimétrica, apenas a chave pública precisa ser distribuída.
 
-### Q2: "Se alguém tem minha chave pública, não pode me atacar?"
-**R**: Não! A chave pública só serve para CRIPTOGRAFAR mensagens para você e VERIFICAR suas assinaturas. Não permite descriptografar nem criar assinaturas falsas.
+- **Se alguém tiver minha chave pública, pode comprometer minha segurança?**  
+  Não. A chave pública serve apenas para criptografar mensagens destinadas a você e verificar suas assinaturas; não permite descriptografar nem forjar assinaturas.
 
-### Q3: "Por que o texto cifrado é tão grande?"
-**R**: RSA-2048 gera blocos de 256 bytes (2048 bits). O padding OAEP adiciona segurança extra. Para mensagens longas, na prática usa-se criptografia híbrida.
+- **Por que o RSA puro tem limite de tamanho para a mensagem?**  
+  No RSA-2048, cada bloco tem 256 bytes (2048 bits), e o padding `PKCS1_OAEP` reserva 42 bytes para segurança, deixando 214 bytes úteis. Por isso, sistemas reais utilizam **criptografia híbrida** (RSA + AES).
 
-### Q4: "Posso trocar as chaves?"
-**R**: Sim! Clique em "Nova conversa" para gerar novas chaves RSA. Em sistemas reais, chaves são trocadas periodicamente por segurança.
+- **Posso trocar as chaves durante a demonstração?**  
+  Sim. Clique em **Nova conversa** (ou altere o tamanho da chave no cabeçalho) para gerar novos pares RSA.
 
-### Q5: "Isso é realmente seguro?"
-**R**: Sim! RSA-2048 é padrão da indústria. Levaria milhares de anos para quebrar com computadores atuais. Computadores quânticos futuros são uma preocupação, mas ainda não são realidade prática.
+- **RSA-2048 ainda é seguro?**  
+  Sim, é amplamente adotado atualmente. A fatoração de módulos de 2048 bits é computacionalmente inviável em computadores clássicos; para o longo prazo, a indústria pesquisa criptografia pós-quântica (PQC).
 
 ---
 
 ## Avaliação de Aprendizado
 
-### Perguntas para verificar compreensão:
-
-1. ✅ Qual chave é usada para criptografar? (R: Pública do destinatário)
-2. ✅ Qual chave é usada para assinar? (R: Privada do remetente)
-3. ✅ O que garante integridade? (R: Hash SHA-256)
-4. ✅ O que é não-repúdio? (R: Impossibilidade de negar autoria)
-5. ✅ Por que o texto cifrado é ilegível? (R: Proteção criptográfica RSA)
-
----
-
-**Use estes roteiros para tornar suas aulas mais interativas e práticas! 🎓**
+1. Qual chave é usada para criptografar uma mensagem para Frank? *(Resposta: chave pública de Frank)*
+2. Qual chave é usada por Fernanda para assinar uma mensagem? *(Resposta: chave privada de Fernanda)*
+3. O que garante a verificação de integridade? *(Resposta: comparação do hash SHA-256)*
+4. O que é não-repúdio? *(Resposta: impossibilidade de o remetente negar a autoria de uma mensagem validamente assinada)*
+5. Por que sistemas reais combinam RSA com AES? *(Resposta: para unir a troca segura de chaves do RSA com o alto desempenho e ausência de limite de bloco do AES)*
